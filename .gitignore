@@ -1,0 +1,33 @@
+# Bismillah Ar-Rahman Ar-Raheem — git hygiene (Protocol §3.6/§3.7)
+node_modules/
+dist/
+ci-out/
+build/
+out/
+.env
+.env.*
+!.env.example
+*.log
+dev.log
+.DS_Store
+Thumbs.db
+*.db
+*.sqlite
+coverage/
+.vite/
+.cache/
+# secrets and keystores are NEVER committed
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+credentials/
+# release consumables ARE committed here per owner directive (final executables only)
+!release/*.apk
+!release/*.exe
+!release/*.dmg
+!release/*.AppImage
+!release/*.deb
+!release/*.rpm
