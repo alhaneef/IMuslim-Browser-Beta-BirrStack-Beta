@@ -25,3 +25,24 @@ BismiLLAH Ar-Rahman Ar-Raheem.
 - BirrStack capability gaps discovered during M1 → fixed in ridwanullahh/BirrStack and pushed upstream, then consumed here.
 
 *BismiLLAH Ar-Rahman Ar-Raheem — SubhaanALLAH wa bihamdih, SubhaanALLAHil-'azeem, AlhamduLiLLAH, Laa ilaaha illa-ALLAH, wa ALLAHU AKBAR, walaa hawla walaa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.*
+## Session 1448-06-22 AH (2026-12-02) — Alpha Preview 0.01 build (Tasks M1-0..M1-9, R-1)
+
+BismiLLAH Ar-Rahman Ar-Raheem.
+
+**Shipped:**
+- `apps/imuslim-browser/` — the Alpha Preview application: shell (tabs + engine URL parser + BStorage session persistence + the single navigation gate), Salah app (engine-computed times + per-mosque Iqamah + Salah Guard), Qur'an app (bundled Tanzil Uthmani corpus 114/6,236 + Khatm 30-juz state machine), Hadith app (bundled Sahih al-Bukhari 7,589 + Sahih Muslim 7,563; 212 empty source entries counted honestly and never displayed), Adhkar engine (Quranic adhkar generated mechanically from the bundled corpus + tasbih 33/33/34), Azm Mode (strict resolution contracts), Hijri-first calendar (Umm al-Qura + month grids), Qibla, Productivity suite (Todo/Notes with Hijri due dates), Shariah search policy gate.
+- Authentic data: bundled corpora fetched from verified sources (Tanzil via risan/quran-json; hadith via fawazahmed0/hadith-api) — zero mock data; integrity validated at build time.
+- `.github/workflows/ci-release.yml` — battle tests on every push (with engine sibling checkout), tagged releases stage the bundle with a SHA-256 corpus manifest, honest signing record.
+- `release/RELEASE-NOTES-0.0.1-alpha.1.md` — Hijri-first dated, measured evidence, honest limitations.
+- FEATURES.md updated row-by-row in the same commit.
+
+**Engine API reconciliation (no guessing):** the app was reconciled against the engine's TRUE signatures by live probing (SalahInput {lat, lon, date:{y,m,d}, method, timezoneMinutes}; computeWithIqamah -> {base, iqamah}; toHijri {y,m,d} -> {hy, hm, hd, monthName, dayOfWeek, source}; parseUrl path segments) — recorded for future consumers.
+
+**GATES (all run live):**
+- App battle tests: 32 pass / 0 fail.
+- Hijri agreement: engine toHijri(2026-12-02) = 22 Jumada al-Akhirah 1448 AH, Wednesday — matches the live-verified aladhan authority exactly.
+- Corpus integrity: Qur'an ok=true (114/6,236); hadith ok=true with the honest empty-entry ledger.
+
+**Remaining work ledger:** visual dashboard rendering through the engine rasterizer (M2), hosted Shariah search service deployment (M4), signed binary artifacts once signing secrets are configured, sync/backup (M4), data import (M2), extensions host (M5).
+
+*BismiLLAH Ar-Rahman Ar-Raheem — SubhaanALLAH wa bihamdih, SubhaanALLAHil-'azeem, AlhamduLiLLAH, Laa ilaaha illa-ALLAH, wa ALLAHU AKBAR, walaa hawla walaa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.*

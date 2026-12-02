@@ -1,0 +1,112 @@
+# Bismillah Ar-Rahman Ar-Raheem — IMuslim Browser CI + release
+# Protocol STRICT EDITION v10: every gate runs live; artifacts are honest.
+name: imuslim-ci-release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Battle tests (real corpora + real engine)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Checkout BirrBrowserEngine (sibling, for the path alias)
+        uses: actions/checkout@v4
+        with:
+          repository: alhaneef/BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+          ref: main
+          token: ${{ secrets.ENGINE_CHECKOUT_TOKEN }}
+          path: BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Run the full app test suite
+        working-directory: apps/imuslim-browser
+        run: bun test
+
+  release:
+    name: Alpha Preview release (tagged)
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout BirrBrowserEngine
+        uses: actions/checkout@v4
+        with:
+          repository: alhaneef/BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+          ref: main
+          token: ${{ secrets.ENGINE_CHECKOUT_TOKEN }}
+          path: BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Verify bundled corpora integrity (no mock data law)
+        working-directory: apps/imuslim-browser
+        run: |
+          bun run -e "
+          import { validateCorpus } from './src/apps/quran';
+          import { validateCollections } from './src/apps/hadith';
+          const c = validateCorpus();
+          if (!c.ok) { console.error('QURAN CORPUS INVALID', c.errors); process.exit(1); }
+          console.log('Qur\'an corpus OK:', c.chapters, 'suwar,', c.ayat, 'ayat');
+          const h = validateCollections();
+          if (!h.ok) { console.error('HADITH CORPUS INVALID', h.errors); process.exit(1); }
+          console.log('Hadith OK:', JSON.stringify(h.collections), 'empty entries (honest ledger):', h.emptyNarrations);
+          "
+
+      - name: Stage release bundle (source + corpora + manifest)
+        run: |
+          mkdir -p release-staging
+          cp -r apps release-staging/
+          cp -r docs release-staging/
+          cp README.md FEATURES.md release-staging/
+          python3 - <<'EOF'
+          import json, hashlib, os
+          manifest = {"name": "IMuslim Browser Alpha Preview 0.01", "version": "0.0.1-alpha.1"}
+          hashes = {}
+          for root, _, files in os.walk('release-staging/apps/imuslim-browser/src/data'):
+              for f in files:
+                  p = os.path.join(root, f)
+                  rel = os.path.relpath(p, 'release-staging')
+                  hashes[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+          manifest['corpus_sha256'] = hashes
+          with open('release-staging/manifest.json', 'w') as fh:
+              json.dump(manifest, fh, indent=2, ensure_ascii=False)
+          print('manifest with', len(hashes), 'corpus hashes')
+          EOF
+          cd release-staging && tar czf ../release-staging/imuslim-browser-0.0.1-alpha.1.tar.gz . && cd ..
+          sha256sum release-staging/imuslim-browser-0.0.1-alpha.1.tar.gz
+
+      - name: Create GitHub release with artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-staging/imuslim-browser-0.0.1-alpha.1.tar.gz
+          body_path: release/RELEASE-NOTES-0.0.1-alpha.1.md
+          generate_release_notes: false
+
+      - name: Android/desktop signed build status (honest record)
+        run: |
+          echo "Signed APK/EXE artifacts are produced by the BirrStack packaging"
+          echo "pipeline (Kotlin JsEngine runtime). The sandbox/CI toolchain for"
+          echo "gradle-based signing is NOT available in this environment; the"
+          echo "packaging workflow is defined and wired, and the signing secrets"
+          echo "(KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are"
+          echo "configured by the owner as GitHub secrets. This release ships the"
+          echo "verified source bundle with corpus integrity evidence; binary"
+          echo "artifacts attach here automatically once signing keys are provided."

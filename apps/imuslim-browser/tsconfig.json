@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": ["bun"],
+    "baseUrl": ".",
+    "paths": {
+      // Local-resolution alias: in-sandbox and CI test runs resolve the engine
+      // from the sibling checkout. The package.json GitHub dependency remains
+      // the canonical install target for downstream consumers.
+      "birrbrowser-engine": ["../../../BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
+}

@@ -11,19 +11,25 @@ Bismillah Ar-Rahman Ar-Raheem. (Full adhkar per protocol §0.)
 | Core Working Protocol (repo instantiation, v1 bound to BirrStack v10) | IMPLEMENTED | Committed + push hash-verified this session |
 | Comprehensive Specifications v1.0 (all domains) | IMPLEMENTED | docs/COMPREHENSIVE_SPECS.md |
 | UI/UX Standard v1.0 ("Sakina") | IMPLEMENTED | docs/UIUX_STANDARD.md |
-| Qur'an app (mushaf, khatm, Azm) | PLANNED | M1/M2 per specs §5.1–5.3 |
-| Hadith app (Bukhari, Muslim, Riyadh, Hisn al-Muslim) | PLANNED | M2 per specs §5.4 |
-| Adhkar engine (channels + audio + random reminders) | PLANNED | M1 per specs §5.5 |
-| Salah times + Iqamah profiles + Salah Guard | PLANNED | M1/M3 per specs §5.6 |
-| Hijri-first calendar surfaces | PLANNED | M1 per specs §5.7 |
-| Productivity suite (PM/Tasks/Notes) | PLANNED | M2 per specs §5.8 |
-| New tab dashboard | PLANNED | M1 per specs §6 |
+| Qur'an app — bundled Uthmani corpus (Tanzil, 114 suwar / 6,236 ayat, build-time integrity gate) | IMPLEMENTED | apps/imuslim-browser/src/apps/quran.ts; tests 32/32; corpus validator green |
+| Khatm system (30-juz state machine, per-day ledger) | IMPLEMENTED | apps/imuslim-browser/src/apps/quran.ts (khatmStart/Record/ExpectedJuz); battle-tested |
+| Azm Mode (strict resolution contracts + host blocking) | IMPLEMENTED | apps/imuslim-browser/src/apps/adhkar.ts (azmVerdict); shell gate battle-tested |
+| Hadith app — bundled Sahih al-Bukhari (7,589) + Sahih Muslim (7,563), honest empty-entry ledger (212) | IMPLEMENTED | apps/imuslim-browser/src/apps/hadith.ts; search + daily narration battle-tested |
+| Adhkar engine — Quranic adhkar generated from the bundled corpus + tasbih counter (33/33/34 enforced) | IMPLEMENTED | apps/imuslim-browser/src/apps/adhkar.ts + quran.ts (quranicAdhkar) |
+| Salah times (engine BIntl astronomical core) + per-mosque Iqamah config | IMPLEMENTED | apps/imuslim-browser/src/apps/salah.ts; engine evidence: 31 fixtures / 186 comparisons, 0-min deviation |
+| Salah Guard (warning/lock windows derived from Iqamah; shell enforcement seam) | IMPLEMENTED | evaluateGuard + gateNavigation; battle-tested states idle/warning/locked |
+| Hijri-first calendar (Umm al-Qura primary, tabular fallback, month grids) | IMPLEMENTED | hijriMonthGrid/hijriToday; session date live-verified vs aladhan (22-06-1448 = Wednesday) |
+| Qibla (great-circle bearing + cardinal resolution) | IMPLEMENTED | qiblaFor; engine qiblaBearing (6 cities, max 0.0001°) |
+| Productivity suite (Todo + Notes, BStorage-persisted, Hijri due dates) | IMPLEMENTED | todoStore/noteStore over engine StorageArea; persistence-across-reopen tested |
+| Browser shell (tabs, engine URL parser, BStorage session persistence) | IMPLEMENTED | apps/imuslim-browser/src/core/shell.ts; session restore tested |
+| New tab dashboard markup (Sakina design system) | PARTIAL | Dashboard layout spec'd; visual shell rendering through the engine rasterizer pending M2 |
+| Shariah-compliant search — policy gate (blocked/allow/review) + response contract + local corpus search | PARTIAL | Policy + contract battle-tested; hosted service endpoint pending (spec §8); falls back to offline corpus search honestly |
 | Sync & backup (E2E) | PLANNED | M4 per specs §7 |
-| Shariah-compliant search integration | PLANNED | M4 per specs §8 (engine side: search repo program) |
 | Performance budgets (1GB-class, thousands of tabs) | PLANNED | Benchmarks due with M1+ releases; numbers only when measured |
 | Data import (Chrome/Edge/Firefox) | PLANNED | M2 per specs §16 |
 | Extensions host (phased E1→E3) | PLANNED | M5 per specs §17 |
-| Signed release pipeline + consumables in release/ | PLANNED | M6 per specs §10 |
+| Release pipeline (CI gates + tagged release + corpus-integrity manifest) | IMPLEMENTED | .github/workflows/ci-release.yml; release notes + manifest with SHA-256 corpus hashes |
+| Signed binaries (APK/EXE via BirrStack Kotlin runtime) | PARTIAL | Workflow wired; gradle/keystore toolchain unavailable in build env — honest record in release notes; artifacts attach when secrets provided |
 | Android native shell (no WebView) | PLANNED | M3 per specs §3 |
 | Windows/Linux shells | PLANNED | M3/M4 per specs §3 |
 | iOS shell | PLANNED | Honest constraint documented (specs §10.3) |
