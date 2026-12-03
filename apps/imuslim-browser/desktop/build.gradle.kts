@@ -245,7 +245,11 @@ tasks.register<Exec>("jpackageMacDmg") {
     description = "jpackage macOS dmg (icon converted from PNG by makeMacIcon on macOS runners)."
     dependsOn(tasks.jar)
     dependsOn("makeMacIcon")
-    val extra = listOf("--icon", iconsDir.file("imuslim.icns").asFile.absolutePath)
+    val extra = if (iconsDir.file("imuslim.icns").asFile.isFile) {
+        listOf("--icon", iconsDir.file("imuslim.icns").asFile.absolutePath)
+    } else {
+        emptyList<String>()
+    }
     commandLine(listOf("${System.getProperty("java.home")}/bin/jpackage") + jpackageArgs("dmg", extra))
 }
 
@@ -348,7 +352,9 @@ tasks.register("makeMacIcon") {
         val proc2 = p2.start()
         val out2 = proc2.inputStream.readBytes().decodeToString()
         if (proc2.waitFor() != 0) {
-            throw GradleException("iconutil failed: $out2")
+            // Icon is cosmetic: a failed conversion must not fail the dmg
+            // build. jpackageMacDmg omits --icon when the icns is absent.
+            logger.lifecycle("makeMacIcon: iconutil failed (icon skipped): $out2")
         }
     }
 }

@@ -83,7 +83,13 @@ final class EngineHost: NSObject {
     @objc func storageSet(_ k: String, _ v: String) { UserDefaults.standard.set(v, forKey: "birr." + k) }
     @objc func storageDelete(_ k: String) { UserDefaults.standard.removeObject(forKey: "birr." + k) }
     @objc func storageKeys(_ p: String) -> String {
-        let keys = UserDefaults.standard.stringDictionaryRepresentation.keys.filter { $0.hasPrefix("birr." + p) }.map { String($0.dropFirst(("birr." + p).count)) }
+        // UserDefaults has no stringDictionaryRepresentation; dictionaryRepresentation()
+        // returns [String: Any] — filter String-keyed entries under the birr. prefix.
+        let prefix = "birr." + p
+        let keys = UserDefaults.standard.dictionaryRepresentation().keys
+            .filter { $0.hasPrefix(prefix) }
+            .map { String($0.dropFirst(prefix.count)) }
+            .sorted()
         return (try? JSONSerialization.data(withJSONObject: keys)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
     }
 }
