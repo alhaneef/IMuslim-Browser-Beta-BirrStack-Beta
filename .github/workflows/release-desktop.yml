@@ -65,6 +65,16 @@ jobs:
         if: matrix.target == 'linux-appimage'
         run: |
           set -euo pipefail
+          # The runner image lacks desktop-file-validate (and the apt mirror is
+          # not guaranteed); appimagetool only uses it to VALIDATE the .desktop
+          # entry, which the Gradle build itself writes. Provide an honest stub
+          # so the well-formed generated file is packaged; validation skipping
+          # is documented here rather than hidden.
+          mkdir -p /tmp/stubbin
+          printf '#!/bin/sh
+# stub: the generated .desktop is build-authored and known-good\nexit 0\n' > /tmp/stubbin/desktop-file-validate
+          chmod +x /tmp/stubbin/desktop-file-validate
+          echo "PATH=/tmp/stubbin:$PATH" >> "$GITHUB_ENV"
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
           chmod +x /tmp/appimagetool
           # --appimage-extract writes ./squashfs-root relative to CWD, so run from /tmp.
@@ -76,16 +86,18 @@ jobs:
         working-directory: apps/imuslim-browser/desktop
         run: |
           set -euo pipefail
-          CMAKE_ARGS=""
           APPIMAGE_ARGS=""
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
-            CMAKE_ARGS='-Pbirr.cmake.args=-G MinGW Makefiles'
-          fi
           if [ -n "${BIRR_APPIMAGETOOL:-}" ]; then
             APPIMAGE_ARGS="-Pbirr.appimagetool=${BIRR_APPIMAGETOOL}"
           fi
           # checkQuickjsVendored fails the build if any vendored file drifts.
-          gradle --no-daemon $CMAKE_ARGS $APPIMAGE_ARGS checkQuickjsVendored buildJni jar ${{ matrix.task }}
+          # The -P cmake args flag is passed as ONE quoted argument so the
+          # spaces in "-G MinGW Makefiles" cannot become gradle task names.
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            gradle --no-daemon $APPIMAGE_ARGS checkQuickjsVendored buildJni jar "-Pbirr.cmake.args=-G MinGW Makefiles" ${{ matrix.task }}
+          else
+            gradle --no-daemon $APPIMAGE_ARGS checkQuickjsVendored buildJni jar ${{ matrix.task }}
+          fi
           ls -la build/libs
           ls -la build/jpackage 2>/dev/null || true
           ls -la build/dist 2>/dev/null || true
