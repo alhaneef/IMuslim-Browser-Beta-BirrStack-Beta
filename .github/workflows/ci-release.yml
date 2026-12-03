@@ -41,7 +41,7 @@ jobs:
       - name: Native shell assets integrity manifests verify
         run: |
           cd apps/imuslim-browser
-          for base in android desktop ios; do
+          for base in android/app/src/main/assets desktop/resources ios/Resources; do
             test -f $base/integrity-manifest.json || continue
             ( cd $base && sha256sum -c integrity-manifest.json --quiet )
           done
