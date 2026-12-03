@@ -1,0 +1,18 @@
+# .gitignore — IMuslim Browser desktop shell
+#
+# BismiLLAH Ar-Rahman Ar-Raheem.
+
+# Gradle
+.gradle/
+build/
+
+# Vendored upstream QuickJS sources: staged fresh in CI at the commit pinned
+# in src/main/cpp/QUICKJS-BUILD.md (never committed, so provenance is always
+# the upstream clone).
+src/main/cpp/quickjs/
+
+# appimagetool binary (downloaded by CI; never committed)
+tools/
+
+# Local jpackage / AppImage outputs (CI artifacts land in release/)
+dist/
