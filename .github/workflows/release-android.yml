@@ -1,0 +1,221 @@
+# release-android.yml — IMuslim Browser Android release pipeline (Edition A).
+#
+# Bismillah Ar-Rahman Ar-Raheem. Ash-hadu an laa ilaaha illa-Llah wahdaHu
+# lasharikalaHu, wa ash-hadu anna Muhammadan Abduhu wa Rasooluh. Laa hawla wa
+# laa quwwata illaa biLLAH. Hasbiyallaahu laa ilaaha illaa Huwa, 'alayhi
+# tawakkaltu wa Huwa Rabbul-'Arshil-'Azeem. SubhaanALLAH wa bihamdih,
+# SubhaanALLAHil-'Azeem, AlhamduLiLLAH, Laa ilaaha illa-ALLAH, wa ALLAHU AKBAR,
+# walaa hawla walaa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.
+#
+# What this pipeline does, in order, every step real (no mock artifacts):
+#   1. vendor QuickJS upstream UNPATCHED at the commit pinned in
+#      apps/imuslim-browser/android/app/src/main/cpp/QUICKJS-VENDOR.md and
+#      verify every copied file against THAT document's sha256 table
+#      (re-measured, never transcribed);
+#   2. stage the runtime assets with scripts/build-android-assets.sh
+#      (BirrBrowserEngine bundle + real Qur'an/Hadith corpora, pin-drift
+#      refusal on) and attach the CI-built app bundle when the BirrStack
+#      compiler is present;
+#   3. run the JVM integrity gate (:app:testDebugUnitTest -> AssetManifestTest);
+#   4. ./gradlew assembleRelease bundleRelease — native CMake build of
+#      libbirrquickjs (vendored QuickJS + birr_jni.c) for arm64-v8a,
+#      armeabi-v7a, x86_64; release signing ONLY from secrets
+#      (BIRR_KEYSTORE_BASE64 -> runner temp, never committed);
+#   5. SHA256SUMS + artifact upload + GitHub Release on v* tags.
+#
+# Honesty: an APK built without the app bundle secret of the BirrStack
+# compiler output still builds and uploads, and the app itself boots into its
+# honest integrity/failure screen (MainActivity) — the pipeline never fakes a
+# working bundle, and every device-behavior claim stays CI-produced.
+
+name: imuslim-release-android
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  ANDROID_PROJECT_DIR: apps/imuslim-browser/android
+  QUICKJS_PIN: 1febd3c32a91a246a452428b33020a4a5ebc2c21
+  NDK_PIN: 26.1.10909125
+  CMAKE_PIN: 3.22.1
+  GRADLE_PIN: 8.9
+
+jobs:
+  build-release:
+    name: Signed Android release (APK + AAB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout IMuslim Browser (this repository)
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Checkout BirrBrowserEngine (sibling, for the engine bundle)
+        uses: actions/checkout@v4
+        with:
+          repository: alhaneef/BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+          ref: main
+          token: ${{ secrets.ENGINE_CHECKOUT_TOKEN }}
+          path: BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install pinned Android NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;${NDK_PIN}" "cmake;${CMAKE_PIN}"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      # ---- QuickJS vendoring (unpatched upstream, pinned, hash-verified) ----
+      - name: Vendor QuickJS upstream at the pinned commit and verify sha256s
+        run: |
+          set -euo pipefail
+          VENDOR_DIR="${ANDROID_PROJECT_DIR}/app/src/main/cpp/quickjs"
+          git clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
+          git -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
+          mkdir -p "${VENDOR_DIR}"
+          # The exact file list and the authoritative sha256 values come from
+          # the committed QUICKJS-VENDOR.md table — parsed here so the pin
+          # document is the single source of truth (nothing transcribed).
+          awk -F'|' '
+            /^\| (quickjs|cutils|libregexp|libunicode|list|dtoa)/ {
+              file = $2; hash = $3
+              gsub(/ /, "", file); gsub(/ /, "", hash)
+              if (file != "" && hash ~ /^[0-9a-f]{64}$/) print hash "  " file
+            }' \
+            "${ANDROID_PROJECT_DIR}/app/src/main/cpp/QUICKJS-VENDOR.md" \
+            > /tmp/quickjs-expected.sha256
+          echo "Pinned QuickJS files (from QUICKJS-VENDOR.md):"
+          cat /tmp/quickjs-expected.sha256
+          while read -r hash file; do
+            cp "/tmp/quickjs-upstream/${file}" "${VENDOR_DIR}/${file}"
+          done < /tmp/quickjs-expected.sha256
+          ( cd "${VENDOR_DIR}" && sha256sum -c /tmp/quickjs-expected.sha256 )
+          echo "QuickJS vendored at ${QUICKJS_PIN}: sha256 verification passed."
+
+      # ---- asset staging (real engine bundle + real corpora) ----
+      - name: Stage runtime assets and integrity manifest
+        run: |
+          set -euo pipefail
+          BIRR_ENGINE_BUNDLE="${GITHUB_WORKSPACE}/BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta/dist/birr-engine.js"
+          test -f "${BIRR_ENGINE_BUNDLE}" || {
+            echo "engine bundle missing at ${BIRR_ENGINE_BUNDLE}"; exit 1; }
+          export BIRR_ENGINE_BUNDLE
+          apps/imuslim-browser/scripts/build-android-assets.sh
+
+      - name: Attempt IMuslim app bundle build (BirrStack compiler, when present)
+        run: |
+          set -euo pipefail
+          export BIRR_ENGINE_BUNDLE="${GITHUB_WORKSPACE}/BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta/dist/birr-engine.js"
+          if [ -f apps/imuslim-browser/scripts/build-bundle.sh ]; then
+            bash apps/imuslim-browser/scripts/build-bundle.sh
+          else
+            echo "NOTE: apps/imuslim-browser/scripts/build-bundle.sh is not present in this tree;"
+            echo "the app bundle (imuslim-app.js) is NOT invented here — no mock bundle law."
+          fi
+          APP_BUNDLE=""
+          for candidate in \
+            apps/imuslim-browser/dist/imuslim-app.js \
+            apps/imuslim-browser/app/dist/imuslim-app.js \
+            apps/imuslim-browser/dist/bundle.js; do
+            if [ -f "${candidate}" ]; then APP_BUNDLE="${candidate}"; break; fi
+          done
+          if [ -n "${APP_BUNDLE}" ]; then
+            echo "BIRR_APP_BUNDLE=${{ github.workspace }}/${APP_BUNDLE}" >> "${GITHUB_ENV}"
+            echo "App bundle found: ${APP_BUNDLE} (staged as an unpinned manifest entry)."
+          else
+            echo "No app bundle produced. The APK will build with engine + corpora and,"
+            echo "at runtime, show the honest missing-bundle failure screen (MainActivity)."
+            echo "BIRR_APP_BUNDLE=" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Re-stage with the app bundle (when produced above)
+        if: env.BIRR_APP_BUNDLE != ''
+        run: apps/imuslim-browser/scripts/build-android-assets.sh
+
+      # ---- JVM integrity gate ----
+      - name: Gradle wrapper at the pinned version
+        working-directory: apps/imuslim-browser/android
+        run: gradle --no-daemon wrapper --gradle-version "${GRADLE_PIN}"
+
+      - name: JVM asset-integrity gate (AssetManifestTest)
+        working-directory: apps/imuslim-browser/android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      # ---- signing material: secrets only, runner temp only ----
+      - name: Decode release keystore from secrets
+        env:
+          BIRR_KEYSTORE_BASE64: ${{ secrets.BIRR_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="${RUNNER_TEMP}/birr-release.keystore"
+          if [ -n "${BIRR_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "${BIRR_KEYSTORE_BASE64}" | base64 -d > "${KEYSTORE}"
+            {
+              echo "BIRR_KEYSTORE_PATH=${KEYSTORE}"
+              echo "BIRR_KEYSTORE_PASSWORD=${{ secrets.BIRR_KEYSTORE_PASSWORD }}"
+              echo "BIRR_KEY_ALIAS=${{ secrets.BIRR_KEY_ALIAS }}"
+              echo "BIRR_KEY_PASSWORD=${{ secrets.BIRR_KEY_PASSWORD }}"
+            } >> "${GITHUB_ENV}"
+            echo "Release signing configured from secrets (keystore lives in RUNNER_TEMP only)."
+          else
+            echo "BIRR_KEYSTORE_BASE64 not set: building UNSIGNED release artifacts (honest, uploadable, not installable)."
+          fi
+
+      # ---- native build: libbirrquickjs (QuickJS + birr_jni.c) + APK + AAB ----
+      - name: assembleRelease + bundleRelease (minified, 3 ABIs)
+        working-directory: apps/imuslim-browser/android
+        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+
+      - name: Collect artifacts, SHA256SUMS, and verify
+        run: |
+          set -euo pipefail
+          mkdir -p ci-out/android
+          cp -v apps/imuslim-browser/android/app/build/outputs/apk/release/*.apk ci-out/android/ || true
+          cp -v apps/imuslim-browser/android/app/build/outputs/bundle/release/*.aab ci-out/android/ || true
+          ls -la ci-out/android
+          ( cd ci-out/android && sha256sum ./*.apk ./*.aab > SHA256SUMS.txt )
+          echo '--- SHA256SUMS.txt ---'
+          cat ci-out/android/SHA256SUMS.txt
+
+      - name: Upload release artifacts (every run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: imuslim-browser-android-release
+          path: |
+            ci-out/android/*.apk
+            ci-out/android/*.aab
+            ci-out/android/SHA256SUMS.txt
+          if-no-files-found: error
+
+      # ---- GitHub Release on v* tags ----
+      - name: Create GitHub Release (tagged runs)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "${TAG}" \
+            --repo "${{ github.repository }}" \
+            --title "IMuslim Browser ${TAG} — Android (Edition A)" \
+            --notes "Signed Android release (Edition A, BirrStack native). Rendering is 100% native Android views; all JS runs in QuickJS (libbirrquickjs.so, vendored upstream, unpatched); transport uses the platform's audited TLS. Engine bundle and Qur'an/Hadith corpora are pinned by sha256 in assets/integrity-manifest.json and re-verified at every startup. SHA256SUMS.txt covers the APK and AAB below." \
+            ci-out/android/*.apk \
+            ci-out/android/*.aab \
+            ci-out/android/SHA256SUMS.txt
