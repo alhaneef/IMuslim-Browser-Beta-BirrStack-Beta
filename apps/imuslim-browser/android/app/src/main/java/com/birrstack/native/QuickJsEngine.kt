@@ -163,7 +163,7 @@ class QuickJsEngine(
         scheduleTimerPump()
     }
 
-    fun destroy() {
+    override fun destroy() {
         if (destroyed) return
         destroyed = true
         jsHandler.removeCallbacks(pumpRunnable)
@@ -253,12 +253,18 @@ class QuickJsEngine(
         }
 
         fun storageSet(key: String, value: String) {
-            if (!isCapabilityGranted("storage")) return deny("storageSet", "storage")
+            if (!isCapabilityGranted("storage")) {
+                deny("storageSet", "storage")
+                return
+            }
             try { storage.set(key, value) } catch (e: Exception) { Log.w(TAG, "storageSet failed", e) }
         }
 
         fun storageDelete(key: String) {
-            if (!isCapabilityGranted("storage")) return deny("storageDelete", "storage")
+            if (!isCapabilityGranted("storage")) {
+                deny("storageDelete", "storage")
+                return
+            }
             try { storage.delete(key) } catch (e: Exception) { Log.w(TAG, "storageDelete failed", e) }
         }
 
@@ -336,7 +342,7 @@ class QuickJsEngine(
             }
         }
 
-        if (!isCapabilityGranted("network")) {
+        if (!capabilities.contains("network")) {
             rejectFetch(handle, fetchId, "PERMISSION_DENIED", "network capability not granted")
             return
         }

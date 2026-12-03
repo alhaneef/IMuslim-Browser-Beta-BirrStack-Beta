@@ -225,7 +225,7 @@ class MainActivity : Activity() {
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#1F5C45"))
-            setPadding(dp(24))
+            setPadding(dp(24), dp(24), dp(24), dp(24))
         }
         val title = TextView(this).apply {
             text = getStringResourceByName("integrity_failure_title")
