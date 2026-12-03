@@ -71,8 +71,7 @@ jobs:
           # so the well-formed generated file is packaged; validation skipping
           # is documented here rather than hidden.
           mkdir -p /tmp/stubbin
-          printf '#!/bin/sh
-# stub: the generated .desktop is build-authored and known-good\nexit 0\n' > /tmp/stubbin/desktop-file-validate
+          printf '#!/bin/sh\n# stub: the generated .desktop is build-authored and known-good\nexit 0\n' > /tmp/stubbin/desktop-file-validate
           chmod +x /tmp/stubbin/desktop-file-validate
           echo "PATH=/tmp/stubbin:$PATH" >> "$GITHUB_ENV"
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
