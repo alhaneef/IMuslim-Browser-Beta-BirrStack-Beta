@@ -52,6 +52,13 @@ evidence in the job log) and fails the build if any differ — that means the
 pin moved and QUICKJS-VENDOR.md must be re-measured deliberately, never
 silently.
 
+Re-measurement note (2026-12-03, local build): the `libregexp-opcode.h` row
+previously read `...089f8a72...` — a one-character transcription typo. The
+byte-exact re-measure at the same pinned commit gives
+`2a98d646089f3a72f25480116297c5fdb5b28fd9f815447273951f4ade4a115e`; the
+table above is corrected to the measured value. The pin itself (commit SHA)
+is unchanged; all other rows re-verified byte-identical.
+
 Deliberately NOT vendored: quickjs-libc (our host surface is birr_jni.c — the
 standard library's open-file/worker surface must not exist in a browser
 shell), qjs/qjsc/run-test262 REPL and test drivers, unicode_gen.

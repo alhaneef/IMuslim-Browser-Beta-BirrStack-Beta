@@ -5,8 +5,8 @@
   "entries": [
     {
       "path": "birr-engine.js",
-      "bytes": 699962,
-      "sha256": "0abd96cb34bb4f6c3d9a550b6eef36879fc9f6c24eb86bcdb17f38760e2de31c",
+      "bytes": 756379,
+      "sha256": "9650f3a0b2510ef3ffec831cbe5fd8cd0dd32c2d1f5b0f94ad3f9725b6aa35c8",
       "pinned": true,
       "source": "BirrBrowserEngine dist bundle (BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta#main)"
     },
