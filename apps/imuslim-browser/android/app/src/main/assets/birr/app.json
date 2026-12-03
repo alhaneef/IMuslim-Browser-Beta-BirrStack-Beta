@@ -1,0 +1,10 @@
+{
+  "format": "birrstack-app-bundle",
+  "formatVersion": 1,
+  "name": "IMuslim Browser",
+  "appId": "com.imuslim.browser",
+  "entry": "imuslim-app.js",
+  "rendering": "native",
+  "capabilities": ["network", "storage", "events"],
+  "notes": "Deny-by-default capability allowlist enforced by QuickJsEngine.NativeBridge. Only the names listed here are granted; every other capability call is denied and logged. imuslim-app.js itself is NOT committed: it is produced by the BirrStack compiler in CI (see android/README.md for the global API contract it must satisfy)."
+}

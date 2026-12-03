@@ -42,6 +42,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- A real browser honors link intents: http/https targets are
+                 forwarded to BirrApp.navigate(url) (android/README.md
+                 contract). Transport policy stays TLS-first: cleartext http
+                 fetches are denied by the network security config with an
+                 honest engine error. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

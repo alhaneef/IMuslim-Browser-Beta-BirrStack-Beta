@@ -13,10 +13,13 @@ local.properties
 *.keystore
 *.jks
 
-# CI-staged binaries and CI-vendored sources (staged by scripts/build-android-assets.sh
-# and the release-android workflow; their pinned sha256 records ARE committed):
-app/src/main/assets/birr-engine.js
-app/src/main/assets/imuslim-app.js
-app/src/main/assets/quran/
-app/src/main/assets/hadith/
+# CI-vendored QuickJS upstream sources are staged fresh by the release-android
+# workflow every build (provenance is always the upstream clone); the pinned
+# sha256 records live in app/src/main/cpp/QUICKJS-VENDOR.md. Never committed:
 app/src/main/cpp/quickjs/
+
+# The CI-built app bundle is staged at build time (BIRR_APP_BUNDLE) and never
+# committed; the engine bundle and the corpora ARE committed (owner directive:
+# staged assets/ files are committed; their pins are verified by
+# AssetManifestTest and by MainActivity at startup).
+app/src/main/assets/imuslim-app.js
