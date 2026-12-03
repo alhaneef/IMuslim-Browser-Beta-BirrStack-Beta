@@ -1,0 +1,43 @@
+{
+  "format": "imuslim-desktop-ios-assets-integrity",
+  "formatVersion": 1,
+  "shell": "ios",
+  "notes": "Pinned sha256 record for the staged runtime assets. The engine bundle and the four corpora files are PINNED: scripts/build-desktop-assets.sh fails if the staged files drift from these hashes (deliberate re-pins require BIRR_ALLOW_DRIFT=1). The app bundle imuslim-app.js is CI-built and appended as an unpinned entry when BIRR_APP_BUNDLE is provided. The desktop shell re-verifies every entry from its classpath at startup (Integrity.kt) and the iOS shell from the app bundle (EngineHost.swift); both refuse to run on any mismatch.",
+  "entries": [
+    {
+      "path": "birr-engine.js",
+      "bytes": 674565,
+      "sha256": "bf04ed26457d3146205d6c1f555a0601973faf2f844e932e8a1043438b6b9f19",
+      "pinned": true,
+      "source": "BirrBrowserEngine dist bundle (BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta#main)"
+    },
+    {
+      "path": "hadith/bukhari.json",
+      "bytes": 9770083,
+      "sha256": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
+      "pinned": true,
+      "source": "corpora/hadith/bukhari.json (Sahih al-Bukhari)"
+    },
+    {
+      "path": "hadith/muslim.json",
+      "bytes": 8685140,
+      "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
+      "pinned": true,
+      "source": "corpora/hadith/muslim.json (Sahih Muslim)"
+    },
+    {
+      "path": "quran/chapters.json",
+      "bytes": 89238,
+      "sha256": "5b18adae945fcb6f9fbb865dd7dc596f89a63607a4e6617ca9e37f7f10d3386b",
+      "pinned": true,
+      "source": "corpora/quran/chapters.json (114 surahs index)"
+    },
+    {
+      "path": "quran/uthmani.json",
+      "bytes": 1764243,
+      "sha256": "adaebb377c60eba1bab6ef652959c7a0b4ccb4d0ca42145945c14ecdbeb4b761",
+      "pinned": true,
+      "source": "corpora/quran/uthmani.json (6236 ayat, Uthmani script)"
+    }
+  ]
+}
