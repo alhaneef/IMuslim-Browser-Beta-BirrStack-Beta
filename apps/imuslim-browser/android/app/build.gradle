@@ -51,6 +51,17 @@ android {
         }
     }
 
+    signingConfigs {
+        if (birrKeystorePath != "") {
+            release {
+                storeFile file(birrKeystorePath)
+                storePassword System.getenv("BIRR_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("BIRR_KEY_ALIAS")
+                keyPassword System.getenv("BIRR_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
@@ -90,21 +101,11 @@ android {
 
     testOptions {
         unitTests {
-            isReturnDefaultValues = true
+            returnDefaultValues = true
         }
     }
 }
 
-signingConfigs {
-    if (birrKeystorePath != "") {
-        release {
-            storeFile file(birrKeystorePath)
-            storePassword System.getenv("BIRR_KEYSTORE_PASSWORD")
-            keyAlias System.getenv("BIRR_KEY_ALIAS")
-            keyPassword System.getenv("BIRR_KEY_PASSWORD")
-        }
-    }
-}
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.13.1'
