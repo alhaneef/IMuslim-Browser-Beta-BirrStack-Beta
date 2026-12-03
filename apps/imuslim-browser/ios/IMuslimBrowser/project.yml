@@ -1,0 +1,14 @@
+# BismiLLAH Ar-Rahman Ar-Roheem. XcodeGen spec (CI runs: xcodegen generate).
+name: IMuslimBrowser
+options: { bundleIdPrefix: com.imuslim }
+targets:
+  IMuslimBrowser:
+    type: application
+    platform: iOS
+    sources: [IMuslimBrowser, Resources]
+    settings:
+      base:
+        PRODUCT_NAME: IMuslimBrowser
+        MARKETING_VERSION: 0.1.0
+        TARGETED_DEVICE_FAMILY: '1,2'
+        SWIFT_VERSION: '5.9'

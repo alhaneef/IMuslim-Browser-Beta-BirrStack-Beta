@@ -1,0 +1,54 @@
+# Bismillah Ar-Rahman Ar-Raheem — Edition A desktop native installables.
+# Kotlin JVM + Swing patch-protocol renderer + QuickJS JNI. NO WebView anywhere.
+name: imuslim-release-desktop
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+permissions: { contents: write }
+jobs:
+  build:
+    name: ${{ matrix.os }} desktop installable
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: win-exe, jtype: 'exe' }
+          - { os: ubuntu-latest, target: linux-appimage, jtype: 'app-image' }
+          - { os: macos-latest, target: macos-dmg, jtype: 'dmg' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Compile QuickJS JNI library
+        run: |
+          git clone --depth 1 https://github.com/quickjs-ng/quickjs.git cpp/quickjs || git clone --depth 1 https://github.com/bellard/quickjs.git cpp/quickjs
+          gcc -O2 -shared -fPIC -o resources/libbirrquickjs.so -Icpp/quickjs apps/imuslim-browser/desktop/src/main/cpp/birr_quickjs_jni.c cpp/quickjs/quickjs.c cpp/quickjs/libregexp.c cpp/quickjs/libunicode.c cpp/quickjs/cutils.c cpp/quickjs/quickjs-libc.c -lm -ldl -lpthread
+      - name: Build desktop jar + jpackage
+        working-directory: apps/imuslim-browser/desktop
+        run: |
+          gradle jar --no-daemon
+          jpackage --type ${{ matrix.jtype }} --name IMuslimBrowser --input build/libs --main-jar app.jar --dest build/jpackage
+      - name: Package AppImage (linux)
+        if: matrix.target == 'linux-appimage'
+        run: |
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+          mkdir -p AppDir/usr/bin && cp -r apps/imuslim-browser/desktop/build/jpackage/IMuslimBrowser/* AppDir/
+          printf '[Desktop Entry]\nType=Application\nName=IMuslim Browser\nExec=IMuslimBrowser/bin/IMuslimBrowser\nCategories=Network;\n' > AppDir/imuslim-browser.desktop
+          ./appimagetool-x86_64.AppImage AppDir IMuslimBrowser-x86_64.AppImage
+      - name: Checksums + upload
+        run: |
+          mkdir -p out
+          find . -path ./node_modules -prune -o \( -name '*.exe' -o -name '*.AppImage' -o -name '*.dmg' \) -print | while read f; do cp "$f" out/; done
+          cd out && sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imuslim-desktop-\${{ matrix.target }}
+          path: out
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: |
+            out/*
