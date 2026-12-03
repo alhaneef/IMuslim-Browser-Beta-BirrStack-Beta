@@ -53,6 +53,10 @@ jobs:
           set -euo pipefail
           git clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
           git -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
+          # Identity check: HEAD must equal the pin before any bytes are hashed
+          # (a corrupted clone once claimed the pin while carrying other bytes).
+          test "$(git -C /tmp/quickjs-upstream rev-parse HEAD)" = "${QUICKJS_PIN}" \
+            || { echo "clone identity check FAILED"; exit 1; }
           mkdir -p quickjs
           for f in quickjs.c quickjs.h quickjs-atom.h quickjs-opcode.h cutils.c cutils.h \
                    libregexp.c libregexp.h libregexp-opcode.h libunicode.c libunicode.h \

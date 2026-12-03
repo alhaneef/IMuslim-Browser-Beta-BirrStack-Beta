@@ -102,6 +102,9 @@ jobs:
           VENDOR_DIR="${ANDROID_PROJECT_DIR}/app/src/main/cpp/quickjs"
           git clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
           git -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
+          # Identity check: HEAD must equal the pin before any bytes are hashed.
+          test "$(git -C /tmp/quickjs-upstream rev-parse HEAD)" = "${QUICKJS_PIN}" \
+            || { echo "clone identity check FAILED"; exit 1; }
           mkdir -p "${VENDOR_DIR}"
           # The exact file list and the authoritative sha256 values come from
           # the committed QUICKJS-VENDOR.md table — parsed here so the pin
