@@ -5,7 +5,11 @@ targets:
   IMuslimBrowser:
     type: application
     platform: iOS
-    sources: [IMuslimBrowser, Resources]
+    sources:
+      - IMuslimBrowser
+      - path: Resources
+        excludes:
+          - corpora
     settings:
       base:
         PRODUCT_NAME: IMuslimBrowser

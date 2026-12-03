@@ -67,7 +67,8 @@ jobs:
           set -euo pipefail
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
           chmod +x /tmp/appimagetool
-          /tmp/appimagetool --appimage-extract
+          # --appimage-extract writes ./squashfs-root relative to CWD, so run from /tmp.
+          cd /tmp && ./appimagetool --appimage-extract
           /tmp/squashfs-root/usr/bin/appimagetool --version || true
           echo "BIRR_APPIMAGETOOL=/tmp/squashfs-root/usr/bin/appimagetool" >> "$GITHUB_ENV"
 
