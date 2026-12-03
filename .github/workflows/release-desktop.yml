@@ -1,10 +1,28 @@
 # Bismillah Ar-Rahman Ar-Raheem — Edition A desktop native installables.
 # Kotlin JVM + Swing patch-protocol renderer + QuickJS JNI. NO WebView anywhere.
+#
+# Pipeline per OS (all real, no mock artifacts):
+#   1. vendor upstream QuickJS UNPATCHED at the pinned commit
+#      (1febd3c32a91a246a452428b33020a4a5ebc2c21 — same pin as the Android
+#      shell; the checkQuickjsVendored gradle task verifies every sha256
+#      against QUICKJS-BUILD.md before anything compiles);
+#   2. build the JNI library with the repo's cmakeConfigure/buildJni tasks
+#      (MinGW generator on Windows — upstream QuickJS relies on GCC-family
+#      extensions, MSVC is not used);
+#   3. build the fat jar and run the per-OS jpackage task defined in
+#      build.gradle.kts (jpackageWin -> .exe via WiX on windows-latest,
+#      jpackageLinuxAppImage + assembleAppImageDir + makeAppImage -> AppImage,
+#      jpackageMacDmg -> .dmg on macOS);
+#   4. upload artifacts with SHA256SUMS every run; GitHub Release on v* tags.
 name: imuslim-release-desktop
 on:
   workflow_dispatch:
   push: { tags: ['v*'] }
 permissions: { contents: write }
+
+env:
+  QUICKJS_PIN: 1febd3c32a91a246a452428b33020a4a5ebc2c21
+
 jobs:
   build:
     name: ${{ matrix.os }} desktop installable
@@ -12,43 +30,93 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, target: win-exe, jtype: 'exe' }
-          - { os: ubuntu-latest, target: linux-appimage, jtype: 'app-image' }
-          - { os: macos-latest, target: macos-dmg, jtype: 'dmg' }
+          - { os: windows-latest, target: win-exe, task: jpackageWin }
+          - { os: ubuntu-latest, target: linux-appimage, task: "assembleAppImageDir makeAppImage" }
+          - { os: macos-latest, target: macos-dmg, task: jpackageMacDmg }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '21' }
+
       - uses: gradle/actions/setup-gradle@v3
-      - name: Compile QuickJS JNI library
+        with: { gradle-version: '8.9' }
+
+      - name: Vendor pinned QuickJS (bellard @ ${QUICKJS_PIN})
+        working-directory: apps/imuslim-browser/desktop/src/main/cpp
         run: |
-          git clone --depth 1 https://github.com/quickjs-ng/quickjs.git cpp/quickjs || git clone --depth 1 https://github.com/bellard/quickjs.git cpp/quickjs
-          gcc -O2 -shared -fPIC -o resources/libbirrquickjs.so -Icpp/quickjs apps/imuslim-browser/desktop/src/main/cpp/birr_quickjs_jni.c cpp/quickjs/quickjs.c cpp/quickjs/libregexp.c cpp/quickjs/libunicode.c cpp/quickjs/cutils.c cpp/quickjs/quickjs-libc.c -lm -ldl -lpthread
-      - name: Build desktop jar + jpackage
-        working-directory: apps/imuslim-browser/desktop
-        run: |
-          gradle jar --no-daemon
-          jpackage --type ${{ matrix.jtype }} --name IMuslimBrowser --input build/libs --main-jar app.jar --dest build/jpackage
-      - name: Package AppImage (linux)
+          set -euo pipefail
+          git clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
+          git -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
+          mkdir -p quickjs
+          for f in quickjs.c quickjs.h quickjs-atom.h quickjs-opcode.h cutils.c cutils.h \
+                   libregexp.c libregexp.h libregexp-opcode.h libunicode.c libunicode.h \
+                   libunicode-table.h list.h dtoa.c dtoa.h; do
+            cp "/tmp/quickjs-upstream/$f" "quickjs/$f"
+          done
+          echo "Vendored $(ls quickjs | wc -l) files at ${QUICKJS_PIN}"
+
+      - name: Download appimagetool (linux leg, FUSE-free via self-extract)
         if: matrix.target == 'linux-appimage'
         run: |
-          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool-x86_64.AppImage
-          mkdir -p AppDir/usr/bin && cp -r apps/imuslim-browser/desktop/build/jpackage/IMuslimBrowser/* AppDir/
-          printf '[Desktop Entry]\nType=Application\nName=IMuslim Browser\nExec=IMuslimBrowser/bin/IMuslimBrowser\nCategories=Network;\n' > AppDir/imuslim-browser.desktop
-          ./appimagetool-x86_64.AppImage AppDir IMuslimBrowser-x86_64.AppImage
-      - name: Checksums + upload
+          set -euo pipefail
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
+          chmod +x /tmp/appimagetool
+          /tmp/appimagetool --appimage-extract
+          /tmp/squashfs-root/usr/bin/appimagetool --version || true
+          echo "BIRR_APPIMAGETOOL=/tmp/squashfs-root/usr/bin/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Build JNI + jar + installer (gradle ${{ matrix.task }})
+        working-directory: apps/imuslim-browser/desktop
         run: |
+          set -euo pipefail
+          CMAKE_ARGS=""
+          APPIMAGE_ARGS=""
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            CMAKE_ARGS='-Pbirr.cmake.args=-G MinGW Makefiles'
+          fi
+          if [ -n "${BIRR_APPIMAGETOOL:-}" ]; then
+            APPIMAGE_ARGS="-Pbirr.appimagetool=${BIRR_APPIMAGETOOL}"
+          fi
+          # checkQuickjsVendored fails the build if any vendored file drifts.
+          gradle --no-daemon $CMAKE_ARGS $APPIMAGE_ARGS checkQuickjsVendored buildJni jar ${{ matrix.task }}
+          ls -la build/libs
+          ls -la build/jpackage 2>/dev/null || true
+          ls -la build/dist 2>/dev/null || true
+
+      - name: Collect artifacts + SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p out
-          find . -path ./node_modules -prune -o \( -name '*.exe' -o -name '*.AppImage' -o -name '*.dmg' \) -print | while read f; do cp "$f" out/; done
-          cd out && sha256sum * > SHA256SUMS
+          case "${{ matrix.target }}" in
+            win-exe)
+              cp apps/imuslim-browser/desktop/build/jpackage/IMuslimBrowser-*.exe out/ 2>/dev/null || \
+                find apps/imuslim-browser/desktop/build -name '*.exe' -exec cp {} out/ \;
+              ;;
+            linux-appimage)
+              cp apps/imuslim-browser/desktop/build/dist/*.AppImage out/
+              ;;
+            macos-dmg)
+              find apps/imuslim-browser/desktop/build -name '*.dmg' -exec cp {} out/ \;
+              ;;
+          esac
+          cd out && sha256sum * > SHA256SUMS.txt
+          ls -la
+          echo '--- SHA256SUMS.txt ---'
+          cat SHA256SUMS.txt
+
       - uses: actions/upload-artifact@v4
         with:
-          name: imuslim-desktop-\${{ matrix.target }}
+          name: imuslim-desktop-${{ matrix.target }}
           path: out
+
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/v')
         with:
-          files: |
-            out/*
+          files: out/*

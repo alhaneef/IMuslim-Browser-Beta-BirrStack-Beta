@@ -10,10 +10,18 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Stage resources integrity gate
+      - name: Stage resources integrity gate (JSON manifest re-hash)
         run: |
-          cd apps/imuslim-browser/ios
-          sha256sum -c integrity-manifest.json --quiet
+          cd apps/imuslim-browser/ios/Resources
+          python3 - <<'PYVERIFY'
+          import hashlib, json, os
+          manifest = json.load(open('integrity-manifest.json'))
+          for entry in manifest['entries']:
+              data = open(entry['path'], 'rb').read()
+              assert len(data) == entry['bytes'], (entry['path'], 'size')
+              assert hashlib.sha256(data).hexdigest() == entry['sha256'], (entry['path'], 'sha256')
+          print('iOS Resources integrity:', len(manifest['entries']), 'entries verified')
+          PYVERIFY
       - name: Build (unsigned staging path; signed path requires Apple secrets)
         run: |
           cd apps/imuslim-browser/ios

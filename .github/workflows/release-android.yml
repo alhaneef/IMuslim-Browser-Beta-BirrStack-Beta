@@ -71,6 +71,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up bun 1.3.14 and build the engine bundle (dist is gitignored)
+        uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.3.14 }
+
+      - name: Build BirrBrowserEngine bundle from the engine checkout
+        run: |
+          set -euo pipefail
+          cd BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta
+          bun install --no-save 2>/dev/null || true
+          bun run scripts/bundle.ts | tail -2
+          test -f dist/birr-engine.js
+          sha256sum dist/birr-engine.js
+
       - name: Install pinned Android NDK and CMake
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -133,7 +146,8 @@ jobs:
           for candidate in \
             apps/imuslim-browser/dist/imuslim-app.js \
             apps/imuslim-browser/app/dist/imuslim-app.js \
-            apps/imuslim-browser/dist/bundle.js; do
+            apps/imuslim-browser/dist/bundle.js \
+            apps/imuslim-browser/desktop/resources/imuslim-app.js; do
             if [ -f "${candidate}" ]; then APP_BUNDLE="${candidate}"; break; fi
           done
           if [ -n "${APP_BUNDLE}" ]; then
