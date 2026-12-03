@@ -1,0 +1,24 @@
+// BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell).
+//
+// Single-module Gradle project. No WebView dependency exists anywhere:
+// rendering is 100% native Android views (BirrNativeRuntime) and all JS
+// execution happens in QuickJS through the JNI host (QuickJsEngine + libbirrquickjs).
+
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'IMuslimBrowser'
+include ':app'

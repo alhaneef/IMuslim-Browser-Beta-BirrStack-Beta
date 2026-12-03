@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell). -->
+<resources>
+    <string name="app_name">IMuslim Browser</string>
+    <!-- Integrity-failure screen text (honest, no mock fallback): shown when a
+         staged asset fails its sha256 manifest check at startup. -->
+    <string name="integrity_failure_title">Integrity check failed</string>
+    <string name="integrity_failure_body">This build of IMuslim Browser failed its asset integrity manifest check and will not start. The installed bundle does not match the pinned sha256 records. Please reinstall an authentic build.</string>
+</resources>

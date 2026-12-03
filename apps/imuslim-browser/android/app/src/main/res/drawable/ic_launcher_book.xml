@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell).
+
+     Application icon: restrained geometric mark, drawn as vector XML.
+     No emoji, no bitmap assets: a parchment crescent over a book baseline on
+     a deep green field (pure geometry, single source of truth, scales on
+     every density). Used directly as android:icon; an adaptive-icon variant
+     can adopt it later without changing the geometry.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Field: deep green rounded square. -->
+    <path
+        android:fillColor="#1F5C45"
+        android:pathData="M 0,0 L 108,0 L 108,108 L 0,108 Z" />
+
+    <!-- Baseline: open book silhouette (two leaning page quads). -->
+    <path
+        android:fillColor="#F4EFE6"
+        android:pathData="M 24,84 L 52,78 L 52,92 L 24,98 Z M 56,78 L 84,84 L 84,98 L 56,92 Z" />
+
+    <!-- Crescent (circle minus offset circle), parchment. -->
+    <path
+        android:fillColor="#F4EFE6"
+        android:pathData="M 75.67,33.25 L 73.51,31.21 L 71.16,29.39 L 68.64,27.81 L 65.98,26.49 L 63.20,25.44 L 60.33,24.68 L 57.40,24.19 L 54.43,24.00 L 51.46,24.11 L 48.52,24.50 L 45.63,25.19 L 42.82,26.16 L 40.12,27.40 L 37.56,28.91 L 35.16,30.66 L 32.94,32.63 L 30.93,34.82 L 29.15,37.20 L 27.61,39.74 L 26.33,42.42 L 25.32,45.21 L 24.59,48.09 L 24.15,51.03 L 24.00,54.00 L 24.15,56.97 L 24.59,59.91 L 25.32,62.79 L 26.33,65.58 L 27.61,68.26 L 29.15,70.80 L 30.93,73.18 L 32.94,75.37 L 35.16,77.34 L 37.56,79.09 L 40.12,80.60 L 42.82,81.84 L 45.63,82.81 L 48.52,83.50 L 51.46,83.89 L 54.43,84.00 L 57.40,83.81 L 60.33,83.32 L 63.20,82.56 L 65.98,81.51 L 68.64,80.19 L 71.16,78.61 L 73.51,76.79 L 75.67,74.75 L 75.67,74.75 L 73.69,76.11 L 71.59,77.28 L 69.39,78.25 L 67.11,79.01 L 64.78,79.56 L 62.40,79.89 L 60.00,80.00 L 57.60,79.89 L 55.22,79.56 L 52.88,79.01 L 50.61,78.24 L 48.41,77.27 L 46.31,76.11 L 44.33,74.75 L 42.48,73.21 L 40.79,71.52 L 39.25,69.67 L 37.89,67.69 L 36.73,65.59 L 35.76,63.39 L 34.99,61.11 L 34.44,58.78 L 34.11,56.40 L 34.00,54.00 L 34.11,51.60 L 34.44,49.22 L 34.99,46.89 L 35.76,44.61 L 36.73,42.41 L 37.89,40.31 L 39.25,38.33 L 40.79,36.48 L 42.48,34.79 L 44.33,33.25 L 46.31,31.89 L 48.41,30.73 L 50.61,29.76 L 52.88,28.99 L 55.22,28.44 L 57.60,28.11 L 60.00,28.00 L 62.40,28.11 L 64.78,28.44 L 67.11,28.99 L 69.39,29.75 L 71.59,30.72 L 73.69,31.89 L 75.67,33.25 Z" />
+</vector>

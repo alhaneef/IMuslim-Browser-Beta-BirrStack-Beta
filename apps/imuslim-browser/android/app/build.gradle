@@ -1,0 +1,114 @@
+// BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell).
+//
+// IMuslim Browser native shell:
+//   - RENDERING: BirrNativeRuntime (vendored from BirrStack, verbatim) — real
+//     android.view widgets only. No android.webkit classes are used anywhere.
+//   - LOGIC: BirrBrowserEngine bundle + IMuslim BirrStack app bundle execute in
+//     QuickJS through the JNI host (QuickJsEngine -> libbirrquickjs.so).
+//   - TLS: the Android platform's audited TLS stack via HttpURLConnection
+//     (Core_Working_Protocol 3.10). Cleartext traffic is denied by manifest
+//     network security config.
+//
+// Amanah: signing material comes ONLY from the environment / CI secrets:
+//   BIRR_KEYSTORE_PATH, BIRR_KEYSTORE_PASSWORD, BIRR_KEY_ALIAS, BIRR_KEY_PASSWORD.
+// No credential is hardcoded in this repository, ever.
+
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def birrKeystorePath = System.getenv("BIRR_KEYSTORE_PATH") ?: ""
+
+android {
+    namespace 'com.imuslim.browser'
+    compileSdk 35
+    ndkVersion '26.1.10909125'
+
+    defaultConfig {
+        applicationId 'com.imuslim.browser'
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '0.2.0-alpha.1'
+
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none'
+                cppFlags '-O2 -fvisibility=hidden -fno-exceptions -fno-rtti'
+                cFlags '-O2 -fvisibility=hidden'
+            }
+        }
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (birrKeystorePath != "") {
+                signingConfig signingConfigs.release
+                signingConfigs.release.storeFile file(birrKeystorePath)
+                signingConfigs.release.storePassword System.getenv("BIRR_KEYSTORE_PASSWORD")
+                signingConfigs.release.keyAlias System.getenv("BIRR_KEY_ALIAS")
+                signingConfigs.release.keyPassword System.getenv("BIRR_KEY_PASSWORD")
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/LICENSE.md', 'META-INF/LICENSE-notice.md']
+        }
+    }
+
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
+}
+
+signingConfigs {
+    if (birrKeystorePath != "") {
+        release {
+            storeFile file(birrKeystorePath)
+            storePassword System.getenv("BIRR_KEYSTORE_PASSWORD")
+            keyAlias System.getenv("BIRR_KEY_ALIAS")
+            keyPassword System.getenv("BIRR_KEY_PASSWORD")
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    testImplementation 'junit:junit:4.13.2'
+    // Real org.json for JVM unit tests (android.jar ships only throwing stubs).
+    testImplementation 'org.json:json:20240303'
+}

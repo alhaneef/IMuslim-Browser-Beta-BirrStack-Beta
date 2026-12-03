@@ -1,0 +1,10 @@
+// BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell).
+//
+// Root build script. AGP 8.5.2 + Kotlin 1.9.24, JDK 17. The Gradle wrapper
+// binary is intentionally NOT committed; CI pins Gradle 8.9 via
+// gradle/actions/setup-gradle and invokes `gradle` directly.
+
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+}

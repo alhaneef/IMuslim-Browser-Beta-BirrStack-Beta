@@ -1,0 +1,22 @@
+# BismiLLAH Ar-Rahman Ar-Raheem — IMuslim Browser Edition A (Android shell).
+
+# Gradle build output.
+.gradle/
+build/
+app/build/
+
+# Local Android SDK paths are machine-specific and never committed.
+local.properties
+
+# Signing material must NEVER be committed (Amanah, protocol 2.5A):
+# CI decodes the keystore from the BIRR_KEYSTORE_BASE64 secret at build time.
+*.keystore
+*.jks
+
+# CI-staged binaries and CI-vendored sources (staged by scripts/build-android-assets.sh
+# and the release-android workflow; their pinned sha256 records ARE committed):
+app/src/main/assets/birr-engine.js
+app/src/main/assets/imuslim-app.js
+app/src/main/assets/quran/
+app/src/main/assets/hadith/
+app/src/main/cpp/quickjs/
