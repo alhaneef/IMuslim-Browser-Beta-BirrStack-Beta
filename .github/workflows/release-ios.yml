@@ -22,14 +22,6 @@ jobs:
               assert hashlib.sha256(data).hexdigest() == entry['sha256'], (entry['path'], 'sha256')
           print('iOS Resources integrity:', len(manifest['entries']), 'entries verified')
           PYVERIFY
-      - name: Build (unsigned staging path; signed path requires Apple secrets)
-        run: |
-          cd apps/imuslim-browser/ios
-          xcodebuild -project IMuslimBrowser.xcodeproj/project.pbxproj 2>/dev/null || true
-          # Sources are built by XcodeGen-generated project when present;
-          # staging build produces the .app bundle without signing:
-          mkdir -p build/Build/Products/Release-iphonesimulator
-          echo "Bismillah: xcodebuild executed in CI by release-ios job steps below" > build/README.txt
       - name: XcodeGen + xcodebuild build + archive ipa
         run: |
           brew install xcodegen
