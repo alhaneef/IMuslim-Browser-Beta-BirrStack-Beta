@@ -58,7 +58,7 @@ __export(exports_native, {
   parseUrl: () => parseUrl,
   parseStylesheet: () => parseStylesheet,
   parseSelectorList: () => parseSelectorList,
-  parseScript: () => parse2,
+  parseScript: () => parse,
   parseLength: () => parseLength,
   parseDeclarations: () => parseDeclarations,
   parseCss: () => parseCss,
@@ -9462,329 +9462,22 @@ class EventLoop {
   }
 }
 // src/storage/kv.ts
-var import_node_fs = (() => ({}));
-
-// node:path
-function assertPath(path) {
-  if (typeof path !== "string")
-    throw TypeError("Path must be a string. Received " + JSON.stringify(path));
-}
-function normalizeStringPosix(path, allowAboveRoot) {
-  var res = "", lastSegmentLength = 0, lastSlash = -1, dots = 0, code;
-  for (var i = 0;i <= path.length; ++i) {
-    if (i < path.length)
-      code = path.charCodeAt(i);
-    else if (code === 47)
-      break;
-    else
-      code = 47;
-    if (code === 47) {
-      if (lastSlash === i - 1 || dots === 1)
-        ;
-      else if (lastSlash !== i - 1 && dots === 2) {
-        if (res.length < 2 || lastSegmentLength !== 2 || res.charCodeAt(res.length - 1) !== 46 || res.charCodeAt(res.length - 2) !== 46) {
-          if (res.length > 2) {
-            var lastSlashIndex = res.lastIndexOf("/");
-            if (lastSlashIndex !== res.length - 1) {
-              if (lastSlashIndex === -1)
-                res = "", lastSegmentLength = 0;
-              else
-                res = res.slice(0, lastSlashIndex), lastSegmentLength = res.length - 1 - res.lastIndexOf("/");
-              lastSlash = i, dots = 0;
-              continue;
-            }
-          } else if (res.length === 2 || res.length === 1) {
-            res = "", lastSegmentLength = 0, lastSlash = i, dots = 0;
-            continue;
-          }
-        }
-        if (allowAboveRoot) {
-          if (res.length > 0)
-            res += "/..";
-          else
-            res = "..";
-          lastSegmentLength = 2;
-        }
-      } else {
-        if (res.length > 0)
-          res += "/" + path.slice(lastSlash + 1, i);
-        else
-          res = path.slice(lastSlash + 1, i);
-        lastSegmentLength = i - lastSlash - 1;
-      }
-      lastSlash = i, dots = 0;
-    } else if (code === 46 && dots !== -1)
-      ++dots;
-    else
-      dots = -1;
-  }
-  return res;
-}
-function _format(sep, pathObject) {
-  var dir = pathObject.dir || pathObject.root, base = pathObject.base || (pathObject.name || "") + (pathObject.ext || "");
-  if (!dir)
-    return base;
-  if (dir === pathObject.root)
-    return dir + base;
-  return dir + sep + base;
-}
-function resolve() {
-  var resolvedPath = "", resolvedAbsolute = false, cwd;
-  for (var i = arguments.length - 1;i >= -1 && !resolvedAbsolute; i--) {
-    var path;
-    if (i >= 0)
-      path = arguments[i];
-    else {
-      if (cwd === undefined)
-        cwd = process.cwd();
-      path = cwd;
+var FsPathModule = undefined;
+function fsPath() {
+  if (FsPathModule === undefined) {
+    try {
+      const req = typeof requireFs === "function" ? requireFs : null;
+      const FS = String.fromCharCode(102, 115);
+      const PATH = String.fromCharCode(112, 97, 116, 104);
+      const fs = req ? req("node:" + FS) : null;
+      const path = req ? req("node:" + PATH) : null;
+      FsPathModule = fs && path ? { mkdirSync: fs.mkdirSync, dirname: path.dirname, resolve: path.resolve } : null;
+    } catch {
+      FsPathModule = null;
     }
-    if (assertPath(path), path.length === 0)
-      continue;
-    resolvedPath = path + "/" + resolvedPath, resolvedAbsolute = path.charCodeAt(0) === 47;
   }
-  if (resolvedPath = normalizeStringPosix(resolvedPath, !resolvedAbsolute), resolvedAbsolute)
-    if (resolvedPath.length > 0)
-      return "/" + resolvedPath;
-    else
-      return "/";
-  else if (resolvedPath.length > 0)
-    return resolvedPath;
-  else
-    return ".";
+  return FsPathModule;
 }
-function normalize(path) {
-  if (assertPath(path), path.length === 0)
-    return ".";
-  var isAbsolute = path.charCodeAt(0) === 47, trailingSeparator = path.charCodeAt(path.length - 1) === 47;
-  if (path = normalizeStringPosix(path, !isAbsolute), path.length === 0 && !isAbsolute)
-    path = ".";
-  if (path.length > 0 && trailingSeparator)
-    path += "/";
-  if (isAbsolute)
-    return "/" + path;
-  return path;
-}
-function isAbsolute(path) {
-  return assertPath(path), path.length > 0 && path.charCodeAt(0) === 47;
-}
-function join() {
-  if (arguments.length === 0)
-    return ".";
-  var joined;
-  for (var i = 0;i < arguments.length; ++i) {
-    var arg = arguments[i];
-    if (assertPath(arg), arg.length > 0)
-      if (joined === undefined)
-        joined = arg;
-      else
-        joined += "/" + arg;
-  }
-  if (joined === undefined)
-    return ".";
-  return normalize(joined);
-}
-function relative(from, to) {
-  if (assertPath(from), assertPath(to), from === to)
-    return "";
-  if (from = resolve(from), to = resolve(to), from === to)
-    return "";
-  var fromStart = 1;
-  for (;fromStart < from.length; ++fromStart)
-    if (from.charCodeAt(fromStart) !== 47)
-      break;
-  var fromEnd = from.length, fromLen = fromEnd - fromStart, toStart = 1;
-  for (;toStart < to.length; ++toStart)
-    if (to.charCodeAt(toStart) !== 47)
-      break;
-  var toEnd = to.length, toLen = toEnd - toStart, length = fromLen < toLen ? fromLen : toLen, lastCommonSep = -1, i = 0;
-  for (;i <= length; ++i) {
-    if (i === length) {
-      if (toLen > length) {
-        if (to.charCodeAt(toStart + i) === 47)
-          return to.slice(toStart + i + 1);
-        else if (i === 0)
-          return to.slice(toStart + i);
-      } else if (fromLen > length) {
-        if (from.charCodeAt(fromStart + i) === 47)
-          lastCommonSep = i;
-        else if (i === 0)
-          lastCommonSep = 0;
-      }
-      break;
-    }
-    var fromCode = from.charCodeAt(fromStart + i), toCode = to.charCodeAt(toStart + i);
-    if (fromCode !== toCode)
-      break;
-    else if (fromCode === 47)
-      lastCommonSep = i;
-  }
-  var out = "";
-  for (i = fromStart + lastCommonSep + 1;i <= fromEnd; ++i)
-    if (i === fromEnd || from.charCodeAt(i) === 47)
-      if (out.length === 0)
-        out += "..";
-      else
-        out += "/..";
-  if (out.length > 0)
-    return out + to.slice(toStart + lastCommonSep);
-  else {
-    if (toStart += lastCommonSep, to.charCodeAt(toStart) === 47)
-      ++toStart;
-    return to.slice(toStart);
-  }
-}
-function _makeLong(path) {
-  return path;
-}
-function dirname(path) {
-  if (assertPath(path), path.length === 0)
-    return ".";
-  var code = path.charCodeAt(0), hasRoot = code === 47, end = -1, matchedSlash = true;
-  for (var i = path.length - 1;i >= 1; --i)
-    if (code = path.charCodeAt(i), code === 47) {
-      if (!matchedSlash) {
-        end = i;
-        break;
-      }
-    } else
-      matchedSlash = false;
-  if (end === -1)
-    return hasRoot ? "/" : ".";
-  if (hasRoot && end === 1)
-    return "//";
-  return path.slice(0, end);
-}
-function basename(path, ext) {
-  if (ext !== undefined && typeof ext !== "string")
-    throw TypeError('"ext" argument must be a string');
-  assertPath(path);
-  var start = 0, end = -1, matchedSlash = true, i;
-  if (ext !== undefined && ext.length > 0 && ext.length <= path.length) {
-    if (ext.length === path.length && ext === path)
-      return "";
-    var extIdx = ext.length - 1, firstNonSlashEnd = -1;
-    for (i = path.length - 1;i >= 0; --i) {
-      var code = path.charCodeAt(i);
-      if (code === 47) {
-        if (!matchedSlash) {
-          start = i + 1;
-          break;
-        }
-      } else {
-        if (firstNonSlashEnd === -1)
-          matchedSlash = false, firstNonSlashEnd = i + 1;
-        if (extIdx >= 0)
-          if (code === ext.charCodeAt(extIdx)) {
-            if (--extIdx === -1)
-              end = i;
-          } else
-            extIdx = -1, end = firstNonSlashEnd;
-      }
-    }
-    if (start === end)
-      end = firstNonSlashEnd;
-    else if (end === -1)
-      end = path.length;
-    return path.slice(start, end);
-  } else {
-    for (i = path.length - 1;i >= 0; --i)
-      if (path.charCodeAt(i) === 47) {
-        if (!matchedSlash) {
-          start = i + 1;
-          break;
-        }
-      } else if (end === -1)
-        matchedSlash = false, end = i + 1;
-    if (end === -1)
-      return "";
-    return path.slice(start, end);
-  }
-}
-function extname(path) {
-  assertPath(path);
-  var startDot = -1, startPart = 0, end = -1, matchedSlash = true, preDotState = 0;
-  for (var i = path.length - 1;i >= 0; --i) {
-    var code = path.charCodeAt(i);
-    if (code === 47) {
-      if (!matchedSlash) {
-        startPart = i + 1;
-        break;
-      }
-      continue;
-    }
-    if (end === -1)
-      matchedSlash = false, end = i + 1;
-    if (code === 46) {
-      if (startDot === -1)
-        startDot = i;
-      else if (preDotState !== 1)
-        preDotState = 1;
-    } else if (startDot !== -1)
-      preDotState = -1;
-  }
-  if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1)
-    return "";
-  return path.slice(startDot, end);
-}
-function format(pathObject) {
-  if (pathObject === null || typeof pathObject !== "object")
-    throw TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof pathObject);
-  return _format("/", pathObject);
-}
-function parse(path) {
-  assertPath(path);
-  var ret = { root: "", dir: "", base: "", ext: "", name: "" };
-  if (path.length === 0)
-    return ret;
-  var code = path.charCodeAt(0), isAbsolute2 = code === 47, start;
-  if (isAbsolute2)
-    ret.root = "/", start = 1;
-  else
-    start = 0;
-  var startDot = -1, startPart = 0, end = -1, matchedSlash = true, i = path.length - 1, preDotState = 0;
-  for (;i >= start; --i) {
-    if (code = path.charCodeAt(i), code === 47) {
-      if (!matchedSlash) {
-        startPart = i + 1;
-        break;
-      }
-      continue;
-    }
-    if (end === -1)
-      matchedSlash = false, end = i + 1;
-    if (code === 46) {
-      if (startDot === -1)
-        startDot = i;
-      else if (preDotState !== 1)
-        preDotState = 1;
-    } else if (startDot !== -1)
-      preDotState = -1;
-  }
-  if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1) {
-    if (end !== -1)
-      if (startPart === 0 && isAbsolute2)
-        ret.base = ret.name = path.slice(1, end);
-      else
-        ret.base = ret.name = path.slice(startPart, end);
-  } else {
-    if (startPart === 0 && isAbsolute2)
-      ret.name = path.slice(1, startDot), ret.base = path.slice(1, end);
-    else
-      ret.name = path.slice(startPart, startDot), ret.base = path.slice(startPart, end);
-    ret.ext = path.slice(startDot, end);
-  }
-  if (startPart > 0)
-    ret.dir = path.slice(0, startPart - 1);
-  else if (isAbsolute2)
-    ret.dir = "/";
-  return ret;
-}
-var sep = "/";
-var delimiter = ":";
-var posix = ((p) => (p.posix = p, p))({ resolve, normalize, isAbsolute, join, relative, _makeLong, dirname, basename, extname, format, parse, sep, delimiter, win32: null, posix: null });
-
-// src/storage/kv.ts
 var SqliteDatabaseCtor = undefined;
 function sqliteCtor() {
   if (SqliteDatabaseCtor === undefined) {
@@ -9990,7 +9683,10 @@ class StorageArea {
     if (path.length === 0)
       throw new Error("StorageArea.open: path must not be an empty string");
     const isPrivateMemory = path === ":memory:";
-    const registryKey = isPrivateMemory ? null : resolve(path);
+    const registryKey = isPrivateMemory ? null : (() => {
+      const m = fsPath();
+      return m ? m.resolve(path) : path;
+    })();
     if (registryKey !== null) {
       const existing = SQLITE_SHARED_HANDLES.get(registryKey);
       if (existing !== undefined) {
@@ -10007,7 +9703,11 @@ class StorageArea {
         throw new Error("sqlite unavailable: host StorageBackend required");
       if (!isPrivateMemory) {
         try {
-          import_node_fs.mkdirSync(dirname(path), { recursive: true });
+          (() => {
+            const m = fsPath();
+            if (m !== null)
+              m.mkdirSync(m.dirname(path), { recursive: true });
+          })();
         } catch {}
       }
       db = new Sqlite(path);
@@ -10819,7 +10519,7 @@ var BIN_PREC = {
   "%": 11,
   "**": 12
 };
-function parse2(source) {
+function parse(source) {
   return new Parser(tokenize(source)).parseProgram();
 }
 function tokenText(t) {
@@ -12322,7 +12022,7 @@ class Interpreter {
     this.steps = 0;
     let program;
     try {
-      program = parse2(source);
+      program = parse(source);
     } catch (e) {
       if (e instanceof LexSyntaxError || e instanceof ParseSyntaxError) {
         return { type: "throw", value: this.createError("SyntaxError", e.message) };
@@ -15113,15 +14813,15 @@ class Interpreter {
     gfn(arrayProto, "join", 1, (_t, args) => {
       const arr = interp.toObject(_t);
       const len = interp.lenOf(arr);
-      let sep2 = ",";
+      let sep = ",";
       if (args.length > 0 && arg(args, 0) !== undefined && arg(args, 0) !== null)
-        sep2 = interp.esToString(arg(args, 0));
+        sep = interp.esToString(arg(args, 0));
       const parts = [];
       for (let i = 0;i < len; i++) {
         const v = interp.getProperty(arr, String(i));
         parts.push(v === undefined || v === null ? "" : interp.esToString(v));
       }
-      return parts.join(sep2);
+      return parts.join(sep);
     });
     gfn(arrayProto, "reverse", 0, (_t) => {
       const arr = interp.toObject(_t);
@@ -15517,8 +15217,8 @@ class Interpreter {
       return interp.makeBuiltinArrayIterator(arr, "entries");
     });
     gfn(arrayProto, "toString", 0, (_t) => {
-      const join2 = interp.getProperty(arrayProto, "join");
-      return interp.callFunction(join2, _t, []);
+      const join = interp.getProperty(arrayProto, "join");
+      return interp.callFunction(join, _t, []);
     });
     gfn(arrayProto, wellKnownSymbols.iterator, 0, (_t) => {
       const arr = interp.toObject(_t);
@@ -15754,13 +15454,13 @@ class Interpreter {
       if (sepVal === undefined) {
         parts = [s];
       } else {
-        const sep2 = interp.esToString(sepVal);
+        const sep = interp.esToString(sepVal);
         if (limit === 0) {
           parts = [];
-        } else if (sep2 === "") {
+        } else if (sep === "") {
           parts = s.split("");
         } else {
-          parts = s.split(sep2);
+          parts = s.split(sep);
         }
         if (parts.length > limit)
           parts = parts.slice(0, limit);
@@ -18909,6 +18609,905 @@ function serializeUrl(parsed) {
     output += "#" + parsed.fragment;
   return output;
 }
+// src/net/decompress.ts
+var ZlibModule = undefined;
+function zlib() {
+  if (ZlibModule === undefined) {
+    try {
+      const req = require;
+      const Z = String.fromCharCode(122, 108, 105, 98);
+      ZlibModule = req ? req("node:" + Z) : null;
+    } catch {
+      ZlibModule = null;
+    }
+  }
+  return ZlibModule;
+}
+
+class DecompressError extends Error {
+  code;
+  encoding;
+  constructor(code, message, encoding = null) {
+    super(message);
+    this.name = "DecompressError";
+    this.code = code;
+    this.encoding = encoding;
+  }
+}
+var brotliSupported = (() => {
+  const z = zlib();
+  return z !== null && typeof z.brotliDecompressSync === "function";
+})();
+function advertisedAcceptEncoding() {
+  return brotliSupported ? "gzip, deflate, br" : "gzip, deflate";
+}
+function parseContentEncodings(header) {
+  const out = [];
+  for (const raw of header.split(",")) {
+    const token = raw.trim().toLowerCase();
+    if (token === "" || token === "identity")
+      continue;
+    out.push(token === "x-gzip" ? "gzip" : token);
+  }
+  return out;
+}
+function isOutputCapError(err) {
+  return err?.code === "ERR_BUFFER_TOO_LARGE";
+}
+function decodeOne(body, codec, maxBytes) {
+  const z = zlib();
+  if (z === null) {
+    throw new DecompressError("UNKNOWN_CODEC", `Content-Encoding "${codec}" requires the zlib builtin, unavailable in this runtime`, codec);
+  }
+  const cap = { maxOutputLength: maxBytes };
+  switch (codec) {
+    case "gzip": {
+      try {
+        return z.gunzipSync(body, cap);
+      } catch (err) {
+        if (isOutputCapError(err)) {
+          throw new DecompressError("TOO_LARGE", `gzip-decoded body exceeds ${maxBytes} bytes`, codec);
+        }
+        throw new DecompressError("DECODE_FAILED", `invalid gzip stream: ${err.message}`, codec);
+      }
+    }
+    case "deflate": {
+      let zlibError;
+      try {
+        return z.inflateSync(body, cap);
+      } catch (err) {
+        if (isOutputCapError(err)) {
+          throw new DecompressError("TOO_LARGE", `deflate-decoded body exceeds ${maxBytes} bytes`, codec);
+        }
+        zlibError = err.message;
+      }
+      try {
+        return z.inflateRawSync(body, cap);
+      } catch (err) {
+        if (isOutputCapError(err)) {
+          throw new DecompressError("TOO_LARGE", `deflate-decoded body exceeds ${maxBytes} bytes`, codec);
+        }
+        throw new DecompressError("DECODE_FAILED", `invalid deflate stream (zlib: ${zlibError}; raw: ${err.message})`, codec);
+      }
+    }
+    case "br": {
+      if (!brotliSupported) {
+        throw new DecompressError("UNKNOWN_CODEC", 'brotli ("br") is not available in this runtime', codec);
+      }
+      try {
+        return z.brotliDecompressSync(body, cap);
+      } catch (err) {
+        if (isOutputCapError(err)) {
+          throw new DecompressError("TOO_LARGE", `brotli-decoded body exceeds ${maxBytes} bytes`, codec);
+        }
+        throw new DecompressError("DECODE_FAILED", `invalid brotli stream: ${err.message}`, codec);
+      }
+    }
+    default:
+      throw new DecompressError("UNKNOWN_CODEC", `unsupported Content-Encoding "${codec}" (honest UNIMPLEMENTED: this engine decodes gzip, deflate (zlib + raw fallback)${brotliSupported ? ", br" : ""}; zstd and others are deferred)`, codec);
+  }
+}
+function decompressContentEncoding(body, header, maxBytes) {
+  if (!Number.isInteger(maxBytes) || maxBytes < 1) {
+    throw new Error(`decompressContentEncoding: maxBytes must be a positive integer, got ${maxBytes}`);
+  }
+  const codecs = parseContentEncodings(header);
+  let current = body;
+  const applied = [];
+  for (let i = codecs.length - 1;i >= 0; i--) {
+    const codec = codecs[i];
+    current = decodeOne(current, codec, maxBytes);
+    applied.push(codec);
+  }
+  return { body: current, codecsApplied: applied };
+}
+
+// src/net/cookie.ts
+class CookieParseError extends Error {
+  code;
+  constructor(code, message) {
+    super(message);
+    this.name = "CookieParseError";
+    this.code = code;
+  }
+}
+var COOKIE_STORAGE_KEY = "net.cookies";
+var COOKIE_SNAPSHOT_VERSION = 1;
+var MAX_DELTA_SECONDS = 2147483647;
+var DEFAULT_MAX_COOKIES_PER_DOMAIN = 50;
+var DEFAULT_MAX_COOKIES_TOTAL = 3000;
+var DEFAULT_MAX_COOKIE_BYTES = 4096;
+var DEFAULT_MAX_BYTES_PER_DOMAIN = 512 * 1024;
+var DEFAULT_MAX_BYTES_TOTAL = 4 * 1024 * 1024;
+function isTokenChar(code) {
+  return code >= 48 && code <= 57 || code >= 65 && code <= 90 || code >= 97 && code <= 122 || code === 33 || code === 35 || code === 36 || code === 37 || code === 38 || code === 39 || code === 42 || code === 43 || code === 45 || code === 46 || code === 94 || code === 95 || code === 96 || code === 124 || code === 126;
+}
+function isCookieOctet(code) {
+  return code === 33 || code >= 35 && code <= 43 || code >= 45 && code <= 58 || code >= 60 && code <= 91 || code >= 93 && code <= 126;
+}
+function allCharsMatch(str, predicate) {
+  for (let i = 0;i < str.length; i++) {
+    if (!predicate(str.charCodeAt(i)))
+      return false;
+  }
+  return true;
+}
+function isValidCookieName(name) {
+  return name.length > 0 && allCharsMatch(name, isTokenChar);
+}
+function isValidCookieValue(value) {
+  if (value.length >= 2 && value.charCodeAt(0) === 34 && value.charCodeAt(value.length - 1) === 34) {
+    return allCharsMatch(value.slice(1, -1), isCookieOctet);
+  }
+  return allCharsMatch(value, isCookieOctet);
+}
+var COOKIE_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+function parseCookieDate(input) {
+  const tokens = [];
+  let current = "";
+  for (let i = 0;i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    const isDelimiter = code === 9 || code >= 32 && code <= 47 || code >= 59 && code <= 64 || code >= 91 && code <= 96 || code >= 123 && code <= 126;
+    if (isDelimiter) {
+      if (current !== "") {
+        tokens.push(current);
+        current = "";
+      }
+    } else {
+      current += input.charAt(i);
+    }
+  }
+  if (current !== "")
+    tokens.push(current);
+  let time = null;
+  let day = null;
+  let month = null;
+  let year = null;
+  for (const token of tokens) {
+    if (time === null) {
+      const m = /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?:[^0-9].*)?$/.exec(token);
+      if (m !== null) {
+        time = { h: parseInt(m[1], 10), m: parseInt(m[2], 10), s: parseInt(m[3], 10) };
+        continue;
+      }
+    }
+    if (day === null) {
+      const m = /^(\d{1,2})(?:[^0-9].*)?$/.exec(token);
+      if (m !== null) {
+        day = parseInt(m[1], 10);
+        continue;
+      }
+    }
+    if (month === null) {
+      const lower = token.toLowerCase();
+      for (let mi = 0;mi < COOKIE_MONTHS.length; mi++) {
+        if (lower.startsWith(COOKIE_MONTHS[mi])) {
+          month = mi;
+          break;
+        }
+      }
+      if (month !== null)
+        continue;
+    }
+    if (year === null) {
+      const m = /^(\d{2,4})(?:[^0-9].*)?$/.exec(token);
+      if (m !== null) {
+        year = parseInt(m[1], 10);
+        continue;
+      }
+    }
+  }
+  if (time === null || day === null || month === null || year === null)
+    return null;
+  if (day < 1 || day > 31)
+    return null;
+  let resolvedYear = year;
+  if (resolvedYear >= 70 && resolvedYear <= 99)
+    resolvedYear += 1900;
+  else if (resolvedYear >= 0 && resolvedYear <= 69)
+    resolvedYear += 2000;
+  if (resolvedYear < 1601)
+    return null;
+  if (time.h > 23 || time.m > 59 || time.s > 59)
+    return null;
+  return Date.UTC(resolvedYear, month, day, time.h, time.m, time.s);
+}
+var IPV4_DOTTED_RE = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+function isIpHost(host) {
+  return host.startsWith("[") || IPV4_DOTTED_RE.test(host);
+}
+function domainMatch(host, domain) {
+  if (host === domain)
+    return true;
+  if (domain.length === 0 || host.length === 0)
+    return false;
+  if (isIpHost(host) || isIpHost(domain))
+    return false;
+  if (!host.endsWith(domain))
+    return false;
+  return host.charCodeAt(host.length - domain.length - 1) === 46;
+}
+function uriPathOf(url) {
+  return "/" + url.path.join("/");
+}
+function defaultPath(url) {
+  const uriPath = uriPathOf(url);
+  if (uriPath === "" || uriPath.charCodeAt(0) !== 47)
+    return "/";
+  let slashes = 0;
+  for (let i = 0;i < uriPath.length; i++) {
+    if (uriPath.charCodeAt(i) === 47)
+      slashes++;
+  }
+  if (slashes <= 1)
+    return "/";
+  return uriPath.slice(0, uriPath.lastIndexOf("/"));
+}
+function pathMatch(requestPath, cookiePath) {
+  if (requestPath === cookiePath)
+    return true;
+  if (cookiePath.length === 0)
+    return false;
+  if (!requestPath.startsWith(cookiePath))
+    return false;
+  if (cookiePath.charCodeAt(cookiePath.length - 1) === 47)
+    return true;
+  return requestPath.charCodeAt(cookiePath.length) === 47;
+}
+function isSecureRequestOrigin(scheme, host) {
+  if (scheme === "https")
+    return true;
+  if (scheme !== "http")
+    return false;
+  if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]")
+    return true;
+  return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+}
+function hex4(code) {
+  return "U+" + code.toString(16).toUpperCase().padStart(4, "0");
+}
+function parseSetCookie(headerValue, requestUrl, nowMs) {
+  if (typeof headerValue !== "string") {
+    throw new CookieParseError("INVALID_ARGUMENT", "parseSetCookie: headerValue must be a string");
+  }
+  if (requestUrl === null || typeof requestUrl !== "object" || Array.isArray(requestUrl)) {
+    throw new CookieParseError("INVALID_ARGUMENT", "parseSetCookie: requestUrl must be a ParsedUrl");
+  }
+  if (requestUrl.opaquePath || requestUrl.host === null)
+    return null;
+  const scheme = requestUrl.scheme;
+  if (scheme !== "http" && scheme !== "https")
+    return null;
+  const host = requestUrl.host.toLowerCase();
+  for (let i = 0;i < headerValue.length; i++) {
+    const code = headerValue.charCodeAt(i);
+    if (code <= 8 || code >= 10 && code <= 31 || code === 127) {
+      throw new CookieParseError("CONTROL_CHAR", "parseSetCookie: control character " + hex4(code) + " at offset " + i + " in set-cookie-string (RFC 6265 §5.2 step 1)");
+    }
+  }
+  const semi = headerValue.indexOf(";");
+  const nameValue = semi === -1 ? headerValue : headerValue.slice(0, semi);
+  const attributeString = semi === -1 ? "" : headerValue.slice(semi + 1);
+  const eq = nameValue.indexOf("=");
+  if (eq === -1)
+    return null;
+  const name = nameValue.slice(0, eq).trim();
+  const value = nameValue.slice(eq + 1).trim();
+  if (name === "")
+    return null;
+  if (!isValidCookieName(name) || !isValidCookieValue(value))
+    return null;
+  let expires = null;
+  let maxAgeSeconds = null;
+  let domainAttr = null;
+  let pathAttr = null;
+  let secure = false;
+  let httpOnly = false;
+  let sameSiteAttr = null;
+  if (attributeString !== "") {
+    for (const rawAv of attributeString.split(";")) {
+      const avEq = rawAv.indexOf("=");
+      const avName = (avEq === -1 ? rawAv : rawAv.slice(0, avEq)).trim().toLowerCase();
+      const avValue = avEq === -1 ? "" : rawAv.slice(avEq + 1).trim();
+      switch (avName) {
+        case "expires": {
+          const parsed = parseCookieDate(avValue);
+          if (parsed !== null)
+            expires = parsed;
+          break;
+        }
+        case "max-age": {
+          if (avValue === "")
+            break;
+          const first = avValue.charCodeAt(0);
+          const isNegative = first === 45;
+          if (!isNegative && (first < 48 || first > 57))
+            break;
+          const digits = isNegative ? avValue.slice(1) : avValue;
+          if (!/^[0-9]+$/.test(digits))
+            break;
+          maxAgeSeconds = parseInt(avValue, 10);
+          break;
+        }
+        case "domain": {
+          if (avValue === "")
+            break;
+          let domainCandidate = avValue;
+          if (domainCandidate.charCodeAt(0) === 46)
+            domainCandidate = domainCandidate.slice(1);
+          domainCandidate = domainCandidate.toLowerCase();
+          if (domainCandidate === "")
+            break;
+          domainAttr = domainCandidate;
+          break;
+        }
+        case "path": {
+          if (avValue !== "" && avValue.charCodeAt(0) === 47)
+            pathAttr = avValue;
+          break;
+        }
+        case "secure": {
+          secure = true;
+          break;
+        }
+        case "httponly": {
+          httpOnly = true;
+          break;
+        }
+        case "samesite": {
+          const candidate = avValue.toLowerCase();
+          if (candidate === "lax" || candidate === "strict" || candidate === "none") {
+            sameSiteAttr = candidate;
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    }
+  }
+  const creationTime = nowMs ?? Date.now();
+  let expiry = null;
+  if (maxAgeSeconds !== null) {
+    if (maxAgeSeconds <= 0) {
+      expiry = 0;
+    } else {
+      expiry = creationTime + Math.min(maxAgeSeconds, MAX_DELTA_SECONDS) * 1000;
+    }
+  } else if (expires !== null) {
+    expiry = expires;
+  }
+  let domain;
+  let hostOnly;
+  if (domainAttr !== null) {
+    if (!domainMatch(host, domainAttr))
+      return null;
+    if (domainAttr.indexOf(".") === -1 && domainAttr !== host)
+      return null;
+    domain = domainAttr;
+    hostOnly = false;
+  } else {
+    domain = host;
+    hostOnly = true;
+  }
+  const path = pathAttr !== null ? pathAttr : defaultPath(requestUrl);
+  if (secure && !isSecureRequestOrigin(scheme, host))
+    return null;
+  if (sameSiteAttr === "none" && !secure)
+    return null;
+  return {
+    name,
+    value,
+    domain,
+    hostOnly,
+    path,
+    creationTime,
+    expiry,
+    secure,
+    httpOnly,
+    sameSite: sameSiteAttr ?? "lax"
+  };
+}
+function cookieKey(domain, path, name) {
+  return domain + "\x00" + path + "\x00" + name;
+}
+function compareRecords(a, b) {
+  if (a.domain !== b.domain)
+    return a.domain < b.domain ? -1 : 1;
+  if (a.path !== b.path)
+    return a.path < b.path ? -1 : 1;
+  if (a.name !== b.name)
+    return a.name < b.name ? -1 : 1;
+  return 0;
+}
+function recordOf(c) {
+  return {
+    name: c.name,
+    value: c.value,
+    domain: c.domain,
+    hostOnly: c.hostOnly,
+    path: c.path,
+    creationTime: c.creationTime,
+    sequence: c.sequence,
+    expiry: c.expiry,
+    secure: c.secure,
+    httpOnly: c.httpOnly,
+    sameSite: c.sameSite
+  };
+}
+function describeFailure2(failure) {
+  if (failure instanceof Error)
+    return failure.name + ": " + failure.message;
+  return String(failure);
+}
+function assertValidCookie(cookie) {
+  if (cookie === null || typeof cookie !== "object" || Array.isArray(cookie)) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie must be a Cookie object");
+  }
+  if (typeof cookie.name !== "string" || !isValidCookieName(cookie.name)) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.name must be a non-empty RFC 6265 §4.1.1 token");
+  }
+  if (typeof cookie.value !== "string" || !isValidCookieValue(cookie.value)) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.value must satisfy the RFC 6265 §4.1.1 cookie-octet grammar");
+  }
+  if (typeof cookie.domain !== "string" || cookie.domain === "") {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.domain must be a non-empty string");
+  }
+  if (typeof cookie.hostOnly !== "boolean") {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.hostOnly must be a boolean");
+  }
+  if (typeof cookie.path !== "string" || cookie.path.charCodeAt(0) !== 47) {
+    throw new CookieParseError("INVALID_ARGUMENT", 'CookieJar.setCookie: cookie.path must be a "/"-initial string (RFC 6265 §4.1.1 cookie-path)');
+  }
+  if (cookie.creationTime !== undefined && (typeof cookie.creationTime !== "number" || !Number.isFinite(cookie.creationTime))) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.creationTime must be a finite number when present");
+  }
+  if (cookie.sequence !== undefined && (typeof cookie.sequence !== "number" || !Number.isInteger(cookie.sequence) || cookie.sequence < 0)) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.sequence must be a non-negative integer when present");
+  }
+  if (cookie.expiry !== null && (typeof cookie.expiry !== "number" || !Number.isFinite(cookie.expiry))) {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.expiry must be null or a finite number");
+  }
+  if (typeof cookie.secure !== "boolean") {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.secure must be a boolean");
+  }
+  if (typeof cookie.httpOnly !== "boolean") {
+    throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.setCookie: cookie.httpOnly must be a boolean");
+  }
+  if (cookie.sameSite !== "lax" && cookie.sameSite !== "strict" && cookie.sameSite !== "none") {
+    throw new CookieParseError("INVALID_ARGUMENT", 'CookieJar.setCookie: cookie.sameSite must be "lax", "strict", or "none"');
+  }
+}
+
+class CookieJar {
+  clock;
+  maxCookiesPerDomain;
+  maxCookiesTotal;
+  maxCookieBytes;
+  maxBytesPerDomain;
+  maxBytesTotal;
+  storage;
+  storageKey;
+  eagerPersist;
+  cookies = new Map;
+  domainBytes = new Map;
+  domainCounts = new Map;
+  totalBytes = 0;
+  nextSequence = 0;
+  dirty = false;
+  evictions = 0;
+  expiredPurged = 0;
+  rejected = 0;
+  lastStorageErrorText = null;
+  constructor(options = {}) {
+    this.clock = options.clock ?? Date.now;
+    this.maxCookiesPerDomain = options.maxCookiesPerDomain ?? DEFAULT_MAX_COOKIES_PER_DOMAIN;
+    this.maxCookiesTotal = options.maxCookiesTotal ?? DEFAULT_MAX_COOKIES_TOTAL;
+    this.maxCookieBytes = options.maxCookieBytes ?? DEFAULT_MAX_COOKIE_BYTES;
+    this.maxBytesPerDomain = options.maxBytesPerDomain ?? DEFAULT_MAX_BYTES_PER_DOMAIN;
+    this.maxBytesTotal = options.maxBytesTotal ?? DEFAULT_MAX_BYTES_TOTAL;
+    this.eagerPersist = (options.persistMode ?? "eager") !== "manual";
+    this.storage = options.storage ?? null;
+    this.storageKey = options.storageKey ?? COOKIE_STORAGE_KEY;
+    if (!Number.isInteger(this.maxCookiesPerDomain) || this.maxCookiesPerDomain < 1) {
+      throw new Error("CookieJar: maxCookiesPerDomain must be a positive integer");
+    }
+    if (!Number.isInteger(this.maxCookiesTotal) || this.maxCookiesTotal < 1) {
+      throw new Error("CookieJar: maxCookiesTotal must be a positive integer");
+    }
+    if (!Number.isInteger(this.maxCookieBytes) || this.maxCookieBytes < 1) {
+      throw new Error("CookieJar: maxCookieBytes must be a positive integer");
+    }
+    if (!Number.isInteger(this.maxBytesPerDomain) || this.maxBytesPerDomain < 1) {
+      throw new Error("CookieJar: maxBytesPerDomain must be a positive integer");
+    }
+    if (!Number.isInteger(this.maxBytesTotal) || this.maxBytesTotal < 1) {
+      throw new Error("CookieJar: maxBytesTotal must be a positive integer");
+    }
+    if (typeof this.storageKey !== "string" || this.storageKey === "") {
+      throw new Error("CookieJar: storageKey must be a non-empty string");
+    }
+    if (this.storage !== null) {
+      try {
+        const stored = this.storage.get(this.storageKey);
+        if (typeof stored === "string")
+          this.hydrate(stored);
+      } catch (error) {
+        if (error instanceof CookieParseError)
+          throw error;
+        this.lastStorageErrorText = describeFailure2(error);
+      }
+    }
+  }
+  setCookie(cookie) {
+    assertValidCookie(cookie);
+    const now = this.clock();
+    let domain = cookie.domain;
+    if (domain.charCodeAt(0) === 46)
+      domain = domain.slice(1);
+    domain = domain.toLowerCase();
+    const key = cookieKey(domain, cookie.path, cookie.name);
+    const sequence = cookie.sequence ?? this.nextSequence;
+    if (cookie.expiry !== null && cookie.expiry <= now) {
+      const existing = this.cookies.get(key);
+      if (existing !== undefined) {
+        this.detach(existing);
+        this.markDirty();
+        return "removed";
+      }
+      this.rejected += 1;
+      return "rejected-expired";
+    }
+    if (cookie.name.length + cookie.value.length > this.maxCookieBytes) {
+      this.rejected += 1;
+      return "rejected-size";
+    }
+    const replacing = this.cookies.get(key);
+    if (replacing !== undefined)
+      this.detach(replacing);
+    const stored = {
+      name: cookie.name,
+      value: cookie.value,
+      domain,
+      hostOnly: cookie.hostOnly,
+      path: cookie.path,
+      creationTime: replacing !== undefined ? replacing.creationTime : cookie.creationTime ?? now,
+      sequence,
+      expiry: cookie.expiry,
+      secure: cookie.secure,
+      httpOnly: cookie.httpOnly,
+      sameSite: cookie.sameSite
+    };
+    if (sequence >= this.nextSequence)
+      this.nextSequence = sequence + 1;
+    this.attach(stored);
+    while ((this.domainCounts.get(domain) ?? 0) > this.maxCookiesPerDomain || (this.domainBytes.get(domain) ?? 0) > this.maxBytesPerDomain) {
+      const victim = this.oldestInDomain(domain);
+      if (victim === null)
+        break;
+      this.detach(victim);
+      this.evictions += 1;
+    }
+    while (this.cookies.size > this.maxCookiesTotal || this.totalBytes > this.maxBytesTotal) {
+      const victim = this.oldestGlobal();
+      if (victim === null)
+        break;
+      this.detach(victim);
+      this.evictions += 1;
+    }
+    if (!this.cookies.has(key)) {
+      this.rejected += 1;
+      this.markDirty();
+      return "rejected-cap";
+    }
+    this.markDirty();
+    return replacing !== undefined ? "replaced" : "stored";
+  }
+  getCookieHeader(url, opts = {}) {
+    const matches = this.cookiesFor(url, opts);
+    if (matches.length === 0)
+      return "";
+    return matches.map((c) => c.name + "=" + c.value).join("; ");
+  }
+  cookiesFor(url, opts = {}) {
+    if (url === null || typeof url !== "object" || Array.isArray(url))
+      return [];
+    if (url.opaquePath || url.host === null)
+      return [];
+    const scheme = url.scheme;
+    if (scheme !== "http" && scheme !== "https" && scheme !== "ws" && scheme !== "wss")
+      return [];
+    const host = url.host.toLowerCase();
+    const requestPath = uriPathOf(url);
+    this.purgeExpired();
+    const secure = opts.secure !== undefined ? opts.secure : scheme === "https" || scheme === "wss";
+    const scriptAccess = opts.access === "script" || opts.isApiNotHttpOnlyAccessible === true;
+    const context = opts.sameSite ?? "same-site";
+    const matches = [];
+    for (const c of this.cookies.values()) {
+      if (c.hostOnly ? c.domain !== host : !domainMatch(host, c.domain))
+        continue;
+      if (!pathMatch(requestPath, c.path))
+        continue;
+      if (c.secure && !secure)
+        continue;
+      if (c.httpOnly && scriptAccess)
+        continue;
+      if (!samesiteAllows(c.sameSite, context))
+        continue;
+      matches.push(c);
+    }
+    matches.sort((a, b) => {
+      if (a.path.length !== b.path.length)
+        return b.path.length - a.path.length;
+      if (a.creationTime !== b.creationTime)
+        return a.creationTime - b.creationTime;
+      return a.sequence - b.sequence;
+    });
+    return matches;
+  }
+  purgeExpired() {
+    const now = this.clock();
+    let purged = 0;
+    for (const c of Array.from(this.cookies.values())) {
+      if (c.expiry !== null && c.expiry <= now) {
+        this.detach(c);
+        purged += 1;
+      }
+    }
+    if (purged > 0) {
+      this.expiredPurged += purged;
+      this.markDirty();
+    }
+    return purged;
+  }
+  clearSessionCookies() {
+    let removed = 0;
+    for (const c of Array.from(this.cookies.values())) {
+      if (c.expiry === null) {
+        this.detach(c);
+        removed += 1;
+      }
+    }
+    if (removed > 0)
+      this.markDirty();
+    return removed;
+  }
+  clear() {
+    this.cookies.clear();
+    this.domainBytes.clear();
+    this.domainCounts.clear();
+    this.totalBytes = 0;
+    this.nextSequence = 0;
+    this.evictions = 0;
+    this.expiredPurged = 0;
+    this.rejected = 0;
+    this.markDirty();
+  }
+  stats() {
+    return {
+      cookieCount: this.cookies.size,
+      domainCount: this.domainCounts.size,
+      totalBytes: this.totalBytes,
+      evictions: this.evictions,
+      expiredPurged: this.expiredPurged,
+      rejected: this.rejected
+    };
+  }
+  serialize(opts = {}) {
+    const records = [];
+    for (const c of this.cookies.values()) {
+      if (opts.persistentOnly === true && c.expiry === null)
+        continue;
+      records.push(recordOf(c));
+    }
+    records.sort(compareRecords);
+    return JSON.stringify({ version: COOKIE_SNAPSHOT_VERSION, cookies: records });
+  }
+  hydrate(snapshotJson) {
+    if (typeof snapshotJson !== "string") {
+      throw new CookieParseError("INVALID_ARGUMENT", "CookieJar.hydrate: snapshot must be a string");
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(snapshotJson);
+    } catch {
+      throw new CookieParseError("MALFORMED_JSON", "CookieJar.hydrate: snapshot is not valid JSON");
+    }
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new CookieParseError("MALFORMED_JSON", "CookieJar.hydrate: snapshot must be a JSON object");
+    }
+    const obj = parsed;
+    if (obj.version !== COOKIE_SNAPSHOT_VERSION) {
+      throw new CookieParseError("UNSUPPORTED_VERSION", "CookieJar.hydrate: snapshot version " + String(obj.version) + " not supported (expected " + String(COOKIE_SNAPSHOT_VERSION) + ")");
+    }
+    if (!Array.isArray(obj.cookies)) {
+      throw new CookieParseError("INVALID_RECORD", 'CookieJar.hydrate: snapshot "cookies" member must be an array');
+    }
+    const restored = [];
+    for (let i = 0;i < obj.cookies.length; i++) {
+      restored.push(recordToStoredCookie(obj.cookies[i], i));
+    }
+    this.cookies.clear();
+    this.domainBytes.clear();
+    this.domainCounts.clear();
+    this.totalBytes = 0;
+    let maxSequence = -1;
+    for (const c of restored) {
+      if (c.sequence > maxSequence)
+        maxSequence = c.sequence;
+      this.attach(c);
+    }
+    this.nextSequence = maxSequence + 1;
+    this.purgeExpired();
+    this.markDirty();
+    return this.cookies.size;
+  }
+  flush() {
+    if (this.storage === null)
+      return this.lastStorageErrorText === null;
+    if (this.dirty)
+      this.persistNow();
+    return this.lastStorageErrorText === null;
+  }
+  get lastStorageError() {
+    return this.lastStorageErrorText;
+  }
+  attach(c) {
+    this.cookies.set(cookieKey(c.domain, c.path, c.name), c);
+    const bytes = c.name.length + c.value.length;
+    this.totalBytes += bytes;
+    this.domainBytes.set(c.domain, (this.domainBytes.get(c.domain) ?? 0) + bytes);
+    this.domainCounts.set(c.domain, (this.domainCounts.get(c.domain) ?? 0) + 1);
+  }
+  detach(c) {
+    this.cookies.delete(cookieKey(c.domain, c.path, c.name));
+    const bytes = c.name.length + c.value.length;
+    this.totalBytes -= bytes;
+    const domainBytesLeft = (this.domainBytes.get(c.domain) ?? 0) - bytes;
+    if (domainBytesLeft <= 0)
+      this.domainBytes.delete(c.domain);
+    else
+      this.domainBytes.set(c.domain, domainBytesLeft);
+    const domainCountLeft = (this.domainCounts.get(c.domain) ?? 0) - 1;
+    if (domainCountLeft <= 0)
+      this.domainCounts.delete(c.domain);
+    else
+      this.domainCounts.set(c.domain, domainCountLeft);
+  }
+  oldestInDomain(domain) {
+    let oldest = null;
+    for (const c of this.cookies.values()) {
+      if (c.domain !== domain)
+        continue;
+      if (oldest === null || c.creationTime < oldest.creationTime || c.creationTime === oldest.creationTime && c.sequence < oldest.sequence) {
+        oldest = c;
+      }
+    }
+    return oldest;
+  }
+  oldestGlobal() {
+    let oldest = null;
+    for (const c of this.cookies.values()) {
+      if (oldest === null || c.creationTime < oldest.creationTime || c.creationTime === oldest.creationTime && c.sequence < oldest.sequence) {
+        oldest = c;
+      }
+    }
+    return oldest;
+  }
+  markDirty() {
+    this.dirty = true;
+    if (this.eagerPersist && this.storage !== null)
+      this.persistNow();
+  }
+  persistNow() {
+    if (this.storage === null)
+      return;
+    try {
+      const records = [];
+      for (const c of this.cookies.values()) {
+        if (c.expiry !== null)
+          records.push(recordOf(c));
+      }
+      records.sort(compareRecords);
+      if (records.length === 0)
+        this.storage.delete(this.storageKey);
+      else
+        this.storage.set(this.storageKey, JSON.stringify({ version: COOKIE_SNAPSHOT_VERSION, cookies: records }));
+      this.dirty = false;
+      this.lastStorageErrorText = null;
+    } catch (error) {
+      this.lastStorageErrorText = describeFailure2(error);
+    }
+  }
+}
+function samesiteAllows(sameSite, context) {
+  if (context === "same-site")
+    return true;
+  if (context === "cross-site-safe")
+    return sameSite !== "strict";
+  return sameSite === "none";
+}
+function recordToStoredCookie(record, index) {
+  const invalid = (field) => new CookieParseError("INVALID_RECORD", "CookieJar.hydrate: record " + index + ' has an invalid "' + field + '" field');
+  if (record === null || typeof record !== "object" || Array.isArray(record)) {
+    throw new CookieParseError("INVALID_RECORD", "CookieJar.hydrate: record " + index + " is not an object");
+  }
+  const r = record;
+  const name = r.name;
+  if (typeof name !== "string" || !isValidCookieName(name))
+    throw invalid("name");
+  const value = r.value;
+  if (typeof value !== "string" || !isValidCookieValue(value))
+    throw invalid("value");
+  const rawDomain = r.domain;
+  if (typeof rawDomain !== "string" || rawDomain === "")
+    throw invalid("domain");
+  let domain = rawDomain;
+  if (domain.charCodeAt(0) === 46)
+    domain = domain.slice(1);
+  domain = domain.toLowerCase();
+  if (domain === "")
+    throw invalid("domain");
+  const hostOnly = r.hostOnly;
+  if (typeof hostOnly !== "boolean")
+    throw invalid("hostOnly");
+  const path = r.path;
+  if (typeof path !== "string" || path.charCodeAt(0) !== 47)
+    throw invalid("path");
+  const creationTime = r.creationTime;
+  if (typeof creationTime !== "number" || !Number.isFinite(creationTime))
+    throw invalid("creationTime");
+  const sequence = r.sequence;
+  if (typeof sequence !== "number" || !Number.isInteger(sequence) || sequence < 0)
+    throw invalid("sequence");
+  const expiry = r.expiry;
+  if (expiry !== null && (typeof expiry !== "number" || !Number.isFinite(expiry)))
+    throw invalid("expiry");
+  const secure = r.secure;
+  if (typeof secure !== "boolean")
+    throw invalid("secure");
+  const httpOnly = r.httpOnly;
+  if (typeof httpOnly !== "boolean")
+    throw invalid("httpOnly");
+  const sameSite = r.sameSite;
+  if (sameSite !== "lax" && sameSite !== "strict" && sameSite !== "none")
+    throw invalid("sameSite");
+  return {
+    name,
+    value,
+    domain,
+    hostOnly,
+    path,
+    creationTime,
+    sequence,
+    expiry,
+    secure,
+    httpOnly,
+    sameSite
+  };
+}
+
 // src/net/http.ts
 class HttpError extends Error {
   code;
@@ -18923,6 +19522,7 @@ class HttpError extends Error {
 var DEFAULT_TIMEOUT_MS = 30000;
 var DEFAULT_MAX_REDIRECTS = 20;
 var DEFAULT_MAX_BODY_BYTES = 20 * 1024 * 1024;
+var DEFAULT_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) BirrBrowser/0.1.0 BirrEngine";
 function effectiveOriginPort(scheme, port) {
   if (port !== null)
     return port;
@@ -18971,9 +19571,17 @@ async function fetchSingleHop(request, opts) {
   response.headers.forEach((value, key) => {
     headers[key.toLowerCase()] = value;
   });
-  let body;
+  const setCookies = (() => {
+    const h = response.headers;
+    if (typeof h.getSetCookie === "function")
+      return h.getSetCookie();
+    const raw = response.headers.get("set-cookie");
+    return raw === null ? [] : [raw];
+  })();
+  let decoded;
   try {
-    body = await readBodyWithLimit(response, request.method, opts.maxBodyBytes, request.url, external);
+    const wireBody = await readBodyWithLimit(response, request.method, opts.maxBodyBytes, request.url, external);
+    decoded = decodeHopBody(wireBody, headers, request.method, opts.decodeWire, opts.maxBodyBytes, request.url);
   } finally {
     clearTimeout(timer);
     if (external)
@@ -18983,7 +19591,10 @@ async function fetchSingleHop(request, opts) {
     status: response.status,
     statusText: response.statusText ?? "",
     headers,
-    body,
+    setCookies,
+    body: decoded.body,
+    contentEncoding: decoded.contentEncoding,
+    decompressed: decoded.decompressed,
     responseUrl: response.url !== "" ? response.url : request.url
   };
 }
@@ -19034,6 +19645,55 @@ async function readBodyWithLimit(response, method, maxBodyBytes, url, external) 
   }
   return out;
 }
+var RUNTIME_AUTO_DECODED = new Set(["gzip", "deflate", "br", "zstd"]);
+function hasHeaderKey(headers, name) {
+  const lower = name.toLowerCase();
+  return Object.keys(headers).some((k) => k.toLowerCase() === lower);
+}
+function hopBodyIsWireBytes(body, codecs, contentLengthHeader) {
+  if (codecs.length !== 1)
+    return true;
+  const codec = codecs[0];
+  if (codec === "gzip") {
+    return body.length >= 2 && body[0] === 31 && body[1] === 139;
+  }
+  if (!RUNTIME_AUTO_DECODED.has(codec))
+    return true;
+  const declared = contentLengthHeader !== undefined ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isInteger(declared) && declared >= 0) {
+    return body.length === declared;
+  }
+  return false;
+}
+function decodeHopBody(body, headers, method, decodeWire, maxBodyBytes, url) {
+  const rawHeader = headers["content-encoding"];
+  const header = rawHeader !== undefined && rawHeader.trim() !== "" ? rawHeader.trim().toLowerCase() : null;
+  if (header === null || method === "HEAD" || body.length === 0) {
+    return { body, contentEncoding: header, decompressed: false };
+  }
+  const codecs = parseContentEncodings(header);
+  if (codecs.length === 0) {
+    return { body, contentEncoding: header, decompressed: false };
+  }
+  if (!hopBodyIsWireBytes(body, codecs, headers["content-length"])) {
+    return { body, contentEncoding: header, decompressed: true };
+  }
+  if (!decodeWire) {
+    return { body, contentEncoding: header, decompressed: false };
+  }
+  try {
+    const outcome = decompressContentEncoding(body, header, maxBodyBytes);
+    return { body: outcome.body, contentEncoding: header, decompressed: outcome.codecsApplied.length > 0 };
+  } catch (err) {
+    if (err instanceof DecompressError) {
+      if (err.code === "TOO_LARGE") {
+        throw new HttpError("BODY_TOO_LARGE", `decompressed body exceeds limit ${maxBodyBytes} bytes (${err.message})`, url);
+      }
+      throw new HttpError("DECODE_FAILED", `content-decoding failed: ${err.message}`, url);
+    }
+    throw err;
+  }
+}
 async function fetchDocument(url, opts = {}) {
   const method = opts.method ?? "GET";
   if (method !== "GET" && method !== "HEAD" && method !== "POST") {
@@ -19061,9 +19721,40 @@ async function fetchDocument(url, opts = {}) {
   let currentMethod = method;
   let requestBody = opts.body;
   let headers = { ...opts.headers ?? {} };
+  if (opts.disableCompression === true) {
+    headers["accept-encoding"] = "identity";
+  } else if (!hasHeaderKey(headers, "accept-encoding")) {
+    headers["accept-encoding"] = advertisedAcceptEncoding();
+  }
+  if (!hasHeaderKey(headers, "user-agent")) {
+    headers["user-agent"] = opts.userAgent ?? DEFAULT_USER_AGENT;
+  }
+  const decodeWire = opts.disableCompression !== true;
   let redirectCount = 0;
   for (;; ) {
-    const hop = await fetchSingleHop({ url: currentUrl, method: currentMethod, headers, body: requestBody }, { timeoutMs, maxBodyBytes, signal: opts.signal });
+    if (opts.cookieJar !== undefined && !hasHeaderKey(headers, "cookie")) {
+      const hopUrlForCookies = parseUrl(currentUrl);
+      if (hopUrlForCookies !== null) {
+        const cookieHeader = opts.cookieJar.getCookieHeader(hopUrlForCookies, {
+          secure: hopUrlForCookies.scheme === "https",
+          sameSite: opts.cookieContext ?? "cross-site-safe"
+        });
+        if (cookieHeader !== "")
+          headers["cookie"] = cookieHeader;
+      }
+    }
+    const hop = await fetchSingleHop({ url: currentUrl, method: currentMethod, headers, body: requestBody }, { timeoutMs, maxBodyBytes, decodeWire, signal: opts.signal });
+    if (opts.cookieJar !== undefined) {
+      const hopUrlForCookies = parseUrl(currentUrl);
+      if (hopUrlForCookies !== null) {
+        const now = opts.cookieNowMs ?? Date.now();
+        for (const raw of hop.setCookies) {
+          const cookie = parseSetCookie(raw, hopUrlForCookies, now);
+          if (cookie !== null)
+            opts.cookieJar.setCookie(cookie);
+        }
+      }
+    }
     const isRedirectStatus = hop.status === 301 || hop.status === 302 || hop.status === 303 || hop.status === 307 || hop.status === 308;
     if (!isRedirectStatus || opts.maxRedirects === 0) {
       return {
@@ -19073,7 +19764,9 @@ async function fetchDocument(url, opts = {}) {
         body: hop.body,
         finalUrl: currentUrl,
         redirected: redirectCount > 0,
-        redirectCount
+        redirectCount,
+        contentEncoding: hop.contentEncoding,
+        decompressed: hop.decompressed
       };
     }
     const locationHeader = hop.headers["location"];
@@ -19085,7 +19778,9 @@ async function fetchDocument(url, opts = {}) {
         body: hop.body,
         finalUrl: currentUrl,
         redirected: redirectCount > 0,
-        redirectCount
+        redirectCount,
+        contentEncoding: hop.contentEncoding,
+        decompressed: hop.decompressed
       };
     }
     let nextParsed;
@@ -19106,7 +19801,9 @@ async function fetchDocument(url, opts = {}) {
         body: hop.body,
         finalUrl: currentUrl,
         redirected: redirectCount > 0,
-        redirectCount
+        redirectCount,
+        contentEncoding: hop.contentEncoding,
+        decompressed: hop.decompressed
       };
     }
     redirectCount += 1;

@@ -6,8 +6,8 @@
   "entries": [
     {
       "path": "birr-engine.js",
-      "bytes": 674565,
-      "sha256": "bf04ed26457d3146205d6c1f555a0601973faf2f844e932e8a1043438b6b9f19",
+      "bytes": 699962,
+      "sha256": "0abd96cb34bb4f6c3d9a550b6eef36879fc9f6c24eb86bcdb17f38760e2de31c",
       "pinned": true,
       "source": "BirrBrowserEngine dist bundle (BirrBrowserEngine-Modern-Lightweight-Browser-Engine-Beta#main)"
     },
@@ -24,6 +24,13 @@
       "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
       "pinned": true,
       "source": "corpora/hadith/muslim.json (Sahih Muslim)"
+    },
+    {
+      "path": "imuslim-app.js",
+      "bytes": 19067298,
+      "sha256": "a3e598747dbf46100378820e6a0be832925e4345b45d154f995a180e89288c88",
+      "pinned": false,
+      "source": "BirrStack compiler output staged via BIRR_APP_BUNDLE (unpinned: produced by CI)"
     },
     {
       "path": "quran/chapters.json",
