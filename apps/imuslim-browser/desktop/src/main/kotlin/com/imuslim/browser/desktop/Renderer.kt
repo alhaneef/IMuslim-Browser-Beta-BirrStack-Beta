@@ -749,7 +749,7 @@ class SwingRenderer(
         if (node.component === replacement) return
         val old = node.component
         val swingParent = old.parent
-        val gbc = (swingParent?.layout as? GridBagLayout)?.getConstraintsForComponent(old)
+        val gbc = (swingParent?.layout as? GridBagLayout)?.getConstraints(old)
         if (swingParent != null) {
             swingParent.remove(old)
             if (gbc != null && swingParent.layout is GridBagLayout) {
@@ -894,6 +894,20 @@ class PlaceholderPasswordField : JPasswordField() {
     override fun paintComponent(g: Graphics) {
         super.paintComponent(g)
         paintPlaceholder(g)
+    }
+
+    /** Same honest painted placeholder as PlaceholderTextField (no HTML). */
+    private fun paintPlaceholder(g: Graphics) {
+        val placeholder = getClientProperty("birr.placeholder") as? String
+        if (!placeholder.isNullOrEmpty() && document.length == 0) {
+            val g2 = g as Graphics2D
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+            val color = foreground
+            g2.color = Color(color.red, color.green, color.blue, 128)
+            val insets = insets
+            val fm = getFontMetrics(font)
+            g2.drawString(placeholder, insets.left + 4, insets.top + fm.ascent + 2)
+        }
     }
 }
 

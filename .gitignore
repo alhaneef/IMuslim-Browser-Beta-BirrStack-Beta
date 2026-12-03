@@ -31,3 +31,6 @@ credentials/
 !release/*.AppImage
 !release/*.deb
 !release/*.rpm
+
+# Android native build cache.
+apps/imuslim-browser/android/app/.cxx/

@@ -16,6 +16,7 @@
 // by appimagetool), and a macOS dmg. No third-party plugins are used.
 
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.api.tasks.JavaExec
 
 plugins {
     kotlin("jvm") version "1.9.24"
@@ -31,7 +32,9 @@ repositories {
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        // 21: the local build host (and CI) ships JDK 21; the desktop shell
+        // uses only java.net.http (17+) APIs, so 21 stays compatible.
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
 
@@ -147,6 +150,8 @@ tasks.register<Exec>("buildJni") {
 // ---------------------------------------------------------------------------
 
 tasks.jar {
+    // The jar bundles the JNI library from buildJni's output — declare it.
+    dependsOn("buildJni")
     manifest {
         attributes(
             "Main-Class" to "com.imuslim.browser.desktop.MainKt",
@@ -184,7 +189,7 @@ tasks.named("assemble") {
     dependsOn("buildJni")
 }
 
-tasks.named("run") {
+tasks.named<JavaExec>("run") {
     dependsOn("buildJni")
     jvmArgs("-Djava.library.path=${jniOutputDir.get().dir(jniOsArch).asFile.absolutePath}")
 }
@@ -205,6 +210,7 @@ fun jpackageArgs(type: String, extra: List<String>): List<String> {
                 "--vendor", "IMuslim Browser (BirrStack Edition A)",
                 "--description", "IMuslim Browser — native BirrStack browser shell (no WebView)",
                 "--input", jarFile.parentFile.absolutePath,
+                "--main-jar", jarFile.name,
                 "--dest", layout.buildDirectory.dir("jpackage").get().asFile.absolutePath,
                 "--type", type,
                 "--java-options", "-Xmx1g",

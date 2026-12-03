@@ -41,18 +41,31 @@ var __export = (target, all) => {
 // src/native.ts
 var exports_native = {};
 __export(exports_native, {
+  utf8Encode: () => utf8Encode,
+  utf8Decode: () => utf8Decode,
   ummAlQuraGregorianRange: () => ummAlQuraGregorianRange,
   uaSheet: () => uaSheet,
+  triggerEvent: () => triggerEvent,
   tokenizeScript: () => tokenize,
   tokenizeHtml: () => tokenizeHtml,
   toHijri: () => toHijri,
+  titleOf: () => titleOf,
+  textContentOf: () => textContentOf,
   sniffMime: () => sniffMime,
   shapeLogicalRun: () => shapeLogicalRun,
   shapeArabic: () => shapeArabic,
+  setTitle: () => setTitle,
+  setTextContent: () => setTextContent,
+  setInnerHtml: () => setInnerHtml,
+  setAttribute: () => setAttribute,
   serializeUrl: () => serializeUrl,
   serializeFragment: () => serializeFragment,
   serializeDocument: () => serializeDocument,
   resolveBidiLevels: () => resolveBidiLevels,
+  removeEventListener: () => removeEventListener,
+  removeAttribute: () => removeAttribute,
+  querySelectorAll: () => querySelectorAll,
+  querySelector: () => querySelector,
   qiblaBearingMagnetic: () => qiblaBearingMagnetic,
   qiblaBearing: () => qiblaBearing,
   parseUrl: () => parseUrl,
@@ -64,17 +77,29 @@ __export(exports_native, {
   parseCss: () => parseCss,
   parseColor: () => parseColor,
   parseCacheControl: () => parseCacheControl,
+  parentElementOf: () => parentElementOf,
+  newAbortController: () => newAbortController,
   matchSelectorList: () => matchSelectorList,
   matchSelector: () => matchSelector,
   layoutDocument: () => layoutDocument,
   jdnToGregorian: () => jdnToGregorian,
   isUmmAlQuraSupported: () => isUmmAlQuraSupported,
+  innerHtmlOf: () => innerHtmlOf,
   initialStyle: () => initialStyle,
   initialStateFromSuiteName: () => initialStateFromSuiteName,
   inheritFrom: () => inheritFrom,
   hijriMonthLength: () => hijriMonthLength,
+  headOf: () => headOf,
+  hasAttribute: () => hasAttribute,
   gregorianToJdn: () => gregorianToJdn,
+  getElementsByTagName: () => getElementsByTagName,
+  getElementsByClassName: () => getElementsByClassName,
+  getElementById: () => getElementById,
+  getAttribute: () => getAttribute,
   fromHijri: () => fromHijri,
+  elementChildren: () => elementChildren,
+  documentElementOf: () => documentElementOf,
+  dispatchEvent: () => dispatchEvent,
   createText: () => createText,
   createFragment: () => createFragment,
   createElement: () => createElement,
@@ -82,7 +107,10 @@ __export(exports_native, {
   computeWithIqamah: () => computeWithIqamah,
   computeSalahTimes: () => computeSalahTimes,
   computeElementStyle: () => computeElementStyle,
+  classList: () => classList,
+  bodyOf: () => bodyOf,
   bfetch: () => fetchDocument,
+  addEventListener: () => addEventListener,
   VirtualClock: () => VirtualClock,
   UrlParseError: () => UrlParseError,
   UA_SHEET_CSS: () => UA_SHEET_CSS,
@@ -90,6 +118,7 @@ __export(exports_native, {
   Tokenizer: () => Tokenizer,
   StorageNamespace: () => StorageNamespace,
   StorageArea: () => StorageArea,
+  ScriptRuntime: () => ScriptRuntime,
   ParseSyntaxError: () => ParseSyntaxError,
   LexSyntaxError: () => LexSyntaxError,
   Interpreter: () => Interpreter,
@@ -97,6 +126,7 @@ __export(exports_native, {
   EventLoop: () => EventLoop,
   ENGINE_VERSION: () => ENGINE_VERSION,
   ENGINE_NAME: () => ENGINE_NAME,
+  DomEvent: () => DomEvent,
   DocumentCache: () => DocumentCache,
   BScriptInterpreter: () => Interpreter,
   BNode: () => BNode,
@@ -4896,6 +4926,1216 @@ function attrsToEntries(attrs) {
     out.push({ ns: "", name: k, value: attrs[k] });
   return out;
 }
+// src/css/tokenizer.ts
+var CssTk;
+((CssTk2) => {
+  CssTk2[CssTk2["Ident"] = 0] = "Ident";
+  CssTk2[CssTk2["Function"] = 1] = "Function";
+  CssTk2[CssTk2["AtKeyword"] = 2] = "AtKeyword";
+  CssTk2[CssTk2["Hash"] = 3] = "Hash";
+  CssTk2[CssTk2["String"] = 4] = "String";
+  CssTk2[CssTk2["BadString"] = 5] = "BadString";
+  CssTk2[CssTk2["Number"] = 6] = "Number";
+  CssTk2[CssTk2["Percentage"] = 7] = "Percentage";
+  CssTk2[CssTk2["Dimension"] = 8] = "Dimension";
+  CssTk2[CssTk2["Delim"] = 9] = "Delim";
+  CssTk2[CssTk2["Whitespace"] = 10] = "Whitespace";
+  CssTk2[CssTk2["Comment"] = 11] = "Comment";
+  CssTk2[CssTk2["Colon"] = 12] = "Colon";
+  CssTk2[CssTk2["Semicolon"] = 13] = "Semicolon";
+  CssTk2[CssTk2["Comma"] = 14] = "Comma";
+  CssTk2[CssTk2["OpenSquare"] = 15] = "OpenSquare";
+  CssTk2[CssTk2["CloseSquare"] = 16] = "CloseSquare";
+  CssTk2[CssTk2["OpenParen"] = 17] = "OpenParen";
+  CssTk2[CssTk2["CloseParen"] = 18] = "CloseParen";
+  CssTk2[CssTk2["OpenCurly"] = 19] = "OpenCurly";
+  CssTk2[CssTk2["CloseCurly"] = 20] = "CloseCurly";
+  CssTk2[CssTk2["Cdo"] = 21] = "Cdo";
+  CssTk2[CssTk2["Cdc"] = 22] = "Cdc";
+  CssTk2[CssTk2["Eof"] = 23] = "Eof";
+})(CssTk ||= {});
+function tok(type, pos, value = "", num = 0, unit = "", flag = "unrestricted") {
+  return { type, pos, value, num, unit, flag };
+}
+function isWhitespace(c) {
+  return c === " " || c === "\t" || c === `
+` || c === "\f";
+}
+function isDigit(c) {
+  return c >= "0" && c <= "9";
+}
+function isHexDigit(c) {
+  return c >= "0" && c <= "9" || c >= "a" && c <= "f" || c >= "A" && c <= "F";
+}
+function hexValue(c) {
+  if (c >= "0" && c <= "9")
+    return c.charCodeAt(0) - 48;
+  if (c >= "a" && c <= "f")
+    return c.charCodeAt(0) - 97 + 10;
+  return c.charCodeAt(0) - 65 + 10;
+}
+function isLetter(c) {
+  return c >= "a" && c <= "z" || c >= "A" && c <= "Z";
+}
+function isIdentStart(c) {
+  if (c === "")
+    return false;
+  return isLetter(c) || c === "_" || c.charCodeAt(0) >= 128;
+}
+function isNameChar(c) {
+  return isIdentStart(c) || isDigit(c) || c === "-";
+}
+
+class CssTokenizer {
+  input;
+  i = 0;
+  constructor(input) {
+    this.input = input.replace(/\r\n?/g, `
+`).replace(/\f/g, `
+`);
+  }
+  tokenizeAll() {
+    const out = [];
+    for (;; ) {
+      const t = this.next();
+      out.push(t);
+      if (t.type === 23 /* Eof */)
+        break;
+    }
+    return out;
+  }
+  peek(offset = 0) {
+    return this.input.charAt(this.i + offset);
+  }
+  consumeEscape() {
+    this.i++;
+    const c = this.peek();
+    if (c === "") {
+      return "�";
+    }
+    if (c === `
+`)
+      return null;
+    if (isHexDigit(c)) {
+      let v = 0;
+      let n = 0;
+      while (n < 6 && isHexDigit(this.peek())) {
+        v = v * 16 + hexValue(this.peek());
+        this.i++;
+        n++;
+      }
+      if (isWhitespace(this.peek()))
+        this.i++;
+      if (v === 0 || v > 1114111 || v >= 55296 && v <= 57343)
+        return "�";
+      return String.fromCodePoint(v);
+    }
+    this.i++;
+    return c;
+  }
+  validEscapeAhead() {
+    const c = this.peek(1);
+    return c !== `
+`;
+  }
+  validEscapeAheadAt(idx) {
+    const c = this.input.charAt(idx);
+    return c !== `
+`;
+  }
+  identEscapeAhead(offset) {
+    return this.peek(offset) === "\\" && this.validEscapeAheadAt(offset + 1);
+  }
+  consumeIdentChars() {
+    let s = "";
+    for (;; ) {
+      const c = this.peek();
+      if (isNameChar(c)) {
+        s += c;
+        this.i++;
+      } else if (c === "\\" && this.validEscapeAhead()) {
+        s += this.consumeEscape();
+      } else {
+        break;
+      }
+    }
+    return s;
+  }
+  consumeNumber() {
+    let s = "";
+    const c0 = this.peek();
+    if (c0 === "+" || c0 === "-") {
+      s += c0;
+      this.i++;
+    }
+    while (isDigit(this.peek())) {
+      s += this.peek();
+      this.i++;
+    }
+    if (this.peek() === "." && isDigit(this.peek(1))) {
+      s += ".";
+      this.i++;
+      while (isDigit(this.peek())) {
+        s += this.peek();
+        this.i++;
+      }
+    }
+    if (this.peek().toLowerCase() === "e") {
+      const sign = this.peek(1);
+      if (isDigit(sign) || (sign === "+" || sign === "-") && isDigit(this.peek(2))) {
+        s += this.peek();
+        this.i++;
+        if (sign === "+" || sign === "-") {
+          s += sign;
+          this.i++;
+        }
+        while (isDigit(this.peek())) {
+          s += this.peek();
+          this.i++;
+        }
+      }
+    }
+    return Number(s);
+  }
+  startsNumber() {
+    const c = this.peek();
+    if (isDigit(c))
+      return true;
+    if (c === "+" || c === "-") {
+      const n = this.peek(1);
+      if (isDigit(n))
+        return true;
+      if (n === "." && isDigit(this.peek(2)))
+        return true;
+      return false;
+    }
+    if (c === "." && isDigit(this.peek(1)))
+      return true;
+    return false;
+  }
+  consumeString(quote, startPos) {
+    this.i++;
+    let s = "";
+    for (;; ) {
+      const c = this.peek();
+      if (c === "") {
+        return tok(5 /* BadString */, startPos, s);
+      }
+      if (c === quote) {
+        this.i++;
+        return tok(4 /* String */, startPos, s);
+      }
+      if (c === `
+`) {
+        this.i++;
+        return tok(5 /* BadString */, startPos, s);
+      }
+      if (c === "\\") {
+        const n = this.peek(1);
+        if (n === "") {
+          this.i++;
+          s += "�";
+          continue;
+        }
+        if (n === `
+`) {
+          this.i += 2;
+          continue;
+        }
+        const esc = this.consumeEscape();
+        if (esc === null) {
+          return tok(5 /* BadString */, startPos, s);
+        }
+        s += esc;
+        continue;
+      }
+      s += c;
+      this.i++;
+    }
+  }
+  next() {
+    const startPos = this.i;
+    const c = this.peek();
+    if (c === "")
+      return tok(23 /* Eof */, startPos);
+    if (isWhitespace(c)) {
+      while (isWhitespace(this.peek()))
+        this.i++;
+      return tok(10 /* Whitespace */, startPos);
+    }
+    if (c === "/" && this.peek(1) === "*") {
+      this.i += 2;
+      const end = this.input.indexOf("*/", this.i);
+      if (end < 0)
+        this.i = this.input.length;
+      else
+        this.i = end + 2;
+      return tok(11 /* Comment */, startPos);
+    }
+    if (c === '"' || c === "'")
+      return this.consumeString(c, startPos);
+    if (c === "#") {
+      const n = this.peek(1);
+      if (isNameChar(n) || this.identEscapeAhead(1)) {
+        const flag = isIdentStart(n) || n === "\\" && this.validEscapeAheadAt(2) ? "id" : "unrestricted";
+        this.i++;
+        const value = this.consumeIdentChars();
+        return tok(3 /* Hash */, startPos, value, 0, "", flag);
+      }
+      this.i++;
+      return tok(9 /* Delim */, startPos, "#");
+    }
+    if (this.startsNumber())
+      return this.consumeNumeric();
+    if (c === "@") {
+      const n = this.peek(1);
+      if (isIdentStart(n) || this.identEscapeAhead(1)) {
+        this.i++;
+        const value = this.consumeIdentChars();
+        return tok(2 /* AtKeyword */, startPos, value);
+      }
+      this.i++;
+      return tok(9 /* Delim */, startPos, "@");
+    }
+    if (c === "<" && this.peek(1) === "!" && this.peek(2) === "-" && this.peek(3) === "-") {
+      this.i += 4;
+      return tok(21 /* Cdo */, startPos);
+    }
+    if (c === "-" && this.peek(1) === "-" && this.peek(2) === ">") {
+      this.i += 3;
+      return tok(22 /* Cdc */, startPos);
+    }
+    if (isIdentStart(c))
+      return this.consumeIdentLike(startPos);
+    if (c === "-" && (isIdentStart(this.peek(1)) || this.peek(1) === "-" || this.identEscapeAhead(1))) {
+      return this.consumeIdentLike(startPos);
+    }
+    if (c === "\\" && this.validEscapeAhead())
+      return this.consumeIdentLike(startPos);
+    switch (c) {
+      case ":":
+        this.i++;
+        return tok(12 /* Colon */, startPos);
+      case ";":
+        this.i++;
+        return tok(13 /* Semicolon */, startPos);
+      case ",":
+        this.i++;
+        return tok(14 /* Comma */, startPos);
+      case "[":
+        this.i++;
+        return tok(15 /* OpenSquare */, startPos);
+      case "]":
+        this.i++;
+        return tok(16 /* CloseSquare */, startPos);
+      case "(":
+        this.i++;
+        return tok(17 /* OpenParen */, startPos);
+      case ")":
+        this.i++;
+        return tok(18 /* CloseParen */, startPos);
+      case "{":
+        this.i++;
+        return tok(19 /* OpenCurly */, startPos);
+      case "}":
+        this.i++;
+        return tok(20 /* CloseCurly */, startPos);
+    }
+    this.i++;
+    return tok(9 /* Delim */, startPos, c);
+  }
+  consumeIdentLike(startPos) {
+    let value = "";
+    const c0 = this.peek();
+    if (c0 === "\\") {
+      const esc = this.consumeEscape();
+      if (esc === null)
+        return tok(9 /* Delim */, startPos, "\\");
+      value += esc;
+      value += this.consumeIdentChars();
+    } else {
+      value = this.consumeIdentChars();
+    }
+    if (this.peek() === "(") {
+      this.i++;
+      return tok(1 /* Function */, startPos, value);
+    }
+    return tok(0 /* Ident */, startPos, value);
+  }
+  consumeNumeric() {
+    const startPos = this.i;
+    const num = this.consumeNumber();
+    const c = this.peek();
+    if (c === "%") {
+      this.i++;
+      return tok(7 /* Percentage */, startPos, "", num, "%");
+    }
+    if (isIdentStart(c) || c === "\\" && this.validEscapeAhead()) {
+      let unit = "";
+      if (c === "\\") {
+        const esc = this.consumeEscape();
+        if (esc === null)
+          return tok(6 /* Number */, startPos, "", num);
+        unit = esc + this.consumeIdentChars();
+      } else {
+        unit = this.consumeIdentChars();
+      }
+      return tok(8 /* Dimension */, startPos, "", num, unit);
+    }
+    return tok(6 /* Number */, startPos, "", num);
+  }
+}
+function tokenizeCss(input) {
+  return new CssTokenizer(input).tokenizeAll();
+}
+
+// src/css/select.ts
+function emptySimple() {
+  return { kind: "universal", name: "", attr: "", attrOp: null, attrValue: "", pseudo: null };
+}
+function skipWs(c) {
+  while (c.i < c.ts.length && c.ts[c.i].type === 10 /* Whitespace */)
+    c.i++;
+}
+function isIdentToken(t) {
+  return t.type === 0 /* Ident */;
+}
+function peekTok(c, offset = 0) {
+  const t = c.ts[c.i + offset];
+  return t === undefined ? null : t;
+}
+function parseSelectorList(ts) {
+  const c = { ts, i: 0 };
+  const out = [];
+  for (;; ) {
+    skipWs(c);
+    if (c.i >= c.ts.length)
+      break;
+    const t0 = c.ts[c.i];
+    if (t0.type === 23 /* Eof */)
+      break;
+    const sel = parseComplex(c);
+    if (sel === null)
+      return null;
+    out.push(sel);
+    skipWs(c);
+    const t = peekTok(c);
+    if (t === null)
+      break;
+    if (t.type === 23 /* Eof */)
+      break;
+    if (t.type === 14 /* Comma */) {
+      c.i++;
+      continue;
+    }
+    return null;
+  }
+  if (out.length === 0)
+    return null;
+  return out;
+}
+function parseComplex(c) {
+  const compounds = [];
+  const combinators = [];
+  const spec = [0, 0, 0];
+  skipWs(c);
+  const first = [];
+  if (!parseCompoundInto(c, first, spec) || first.length === 0)
+    return null;
+  compounds.push(first);
+  for (;; ) {
+    let sawWs = false;
+    while (peekTok(c) !== null && peekTok(c).type === 10 /* Whitespace */) {
+      c.i++;
+      sawWs = true;
+    }
+    const t = peekTok(c);
+    if (t === null || t.type === 23 /* Eof */)
+      break;
+    let comb = null;
+    if (t.type === 9 /* Delim */ && (t.value === ">" || t.value === "+" || t.value === "~")) {
+      comb = t.value === ">" ? "child" : t.value === "+" ? "next-sibling" : "later-sibling";
+      c.i++;
+      skipWs(c);
+    } else if (sawWs) {
+      comb = "descendant";
+    } else {
+      break;
+    }
+    const compound = [];
+    if (!parseCompoundInto(c, compound, spec) || compound.length === 0)
+      return null;
+    combinators.push(comb);
+    compounds.push(compound);
+  }
+  return { compounds, combinators, specificity: [spec[0], spec[1], spec[2]] };
+}
+function parseCompoundInto(c, out, spec) {
+  let any = false;
+  const t = peekTok(c);
+  if (t !== null) {
+    if (t.type === 9 /* Delim */ && t.value === "*") {
+      out.push({ ...emptySimple(), kind: "universal" });
+      c.i++;
+      any = true;
+    } else if (isIdentToken(t) && t.value !== "") {
+      out.push({ ...emptySimple(), kind: "type", name: t.value.toLowerCase() });
+      spec[2]++;
+      c.i++;
+      any = true;
+    }
+  }
+  for (;; ) {
+    const s = peekTok(c);
+    if (s === null || s.type === 23 /* Eof */)
+      break;
+    if (s.type === 3 /* Hash */ && s.flag === "id") {
+      out.push({ ...emptySimple(), kind: "id", name: s.value });
+      spec[0]++;
+      c.i++;
+      any = true;
+      continue;
+    }
+    if (s.type === 3 /* Hash */)
+      return false;
+    if (s.type === 9 /* Delim */ && s.value === ".") {
+      const n = peekTok(c, 1);
+      if (n !== null && isIdentToken(n)) {
+        out.push({ ...emptySimple(), kind: "class", name: n.value });
+        spec[1]++;
+        c.i += 2;
+        any = true;
+        continue;
+      }
+      return false;
+    }
+    if (s.type === 15 /* OpenSquare */) {
+      const attr = parseAttr(c);
+      if (attr === null)
+        return false;
+      out.push(attr);
+      spec[1]++;
+      any = true;
+      continue;
+    }
+    if (s.type === 12 /* Colon */) {
+      c.i++;
+      const n = peekTok(c);
+      if (n === null || !isIdentToken(n))
+        return false;
+      c.i++;
+      const name = n.value.toLowerCase();
+      if (name === "root" || name === "first-child" || name === "last-child") {
+        out.push({ ...emptySimple(), kind: "pseudo", pseudo: name });
+        spec[1]++;
+        any = true;
+        continue;
+      }
+      return false;
+    }
+    break;
+  }
+  return any;
+}
+function parseAttr(c) {
+  c.i++;
+  skipWs(c);
+  const nameTok = peekTok(c);
+  if (nameTok === null || !isIdentToken(nameTok))
+    return null;
+  c.i++;
+  skipWs(c);
+  const sel = { ...emptySimple(), kind: "attr", attr: nameTok.value.toLowerCase() };
+  const t = peekTok(c);
+  if (t === null)
+    return null;
+  if (t.type === 16 /* CloseSquare */) {
+    c.i++;
+    return sel;
+  }
+  if (t.type !== 9 /* Delim */)
+    return null;
+  let op = null;
+  if (t.value === "=") {
+    op = "=";
+    c.i++;
+  } else if (t.value === "~" || t.value === "|" || t.value === "^" || t.value === "$" || t.value === "*") {
+    const n = peekTok(c, 1);
+    if (n !== null && n.type === 9 /* Delim */ && n.value === "=") {
+      op = t.value + "=";
+      c.i += 2;
+    } else {
+      return null;
+    }
+  } else {
+    return null;
+  }
+  sel.attrOp = op;
+  skipWs(c);
+  const v = peekTok(c);
+  if (v === null)
+    return null;
+  if (v.type === 0 /* Ident */ || v.type === 4 /* String */)
+    sel.attrValue = v.value;
+  else
+    return null;
+  c.i++;
+  skipWs(c);
+  const close = peekTok(c);
+  if (close === null || close.type !== 16 /* CloseSquare */)
+    return null;
+  c.i++;
+  return sel;
+}
+function attrOf(el, name) {
+  const a = getAttr(el, name);
+  return a === null ? null : a.value;
+}
+function hasClass(el, cls) {
+  const v = attrOf(el, "class");
+  if (v === null)
+    return false;
+  const parts = v.split(/\s+/);
+  for (const p of parts)
+    if (p === cls)
+      return true;
+  return false;
+}
+function matchAttrOp(value, op, operand) {
+  switch (op) {
+    case "=":
+      return value === operand;
+    case "~=":
+      if (operand === "" || /\s/.test(operand))
+        return false;
+      for (const w of value.split(/\s+/))
+        if (w === operand)
+          return true;
+      return false;
+    case "|=":
+      return value === operand || value.startsWith(operand + "-");
+    case "^=":
+      return operand !== "" && value.startsWith(operand);
+    case "$=":
+      return operand !== "" && value.endsWith(operand);
+    case "*=":
+      return operand !== "" && value.includes(operand);
+  }
+}
+function matchSimple(el, s) {
+  switch (s.kind) {
+    case "universal":
+      return true;
+    case "type":
+      return el.ns === "" && el.name === s.name;
+    case "id":
+      return attrOf(el, "id") === s.name;
+    case "class":
+      return hasClass(el, s.name);
+    case "attr": {
+      const v = attrOf(el, s.attr);
+      if (v === null)
+        return false;
+      if (s.attrOp === null)
+        return true;
+      return matchAttrOp(v, s.attrOp, s.attrValue);
+    }
+    case "pseudo": {
+      if (s.pseudo === "root") {
+        return el.parent !== null && el.parent.kind === 0 /* Document */;
+      }
+      const parent = el.parent;
+      if (parent === null)
+        return false;
+      let idx = -1;
+      let count = 0;
+      for (let i = 0;i < parent.children.length; i++) {
+        const n = parent.children[i];
+        if (n.kind === 1 /* Element */) {
+          if (n === el)
+            idx = count;
+          count++;
+        }
+      }
+      if (idx < 0)
+        return false;
+      if (s.pseudo === "first-child")
+        return idx === 0;
+      return idx === count - 1;
+    }
+  }
+}
+function matchCompound(el, parts) {
+  for (const s of parts)
+    if (!matchSimple(el, s))
+      return false;
+  return true;
+}
+function prevElementSibling(el) {
+  const p = el.parent;
+  if (p === null)
+    return null;
+  const i = p.children.indexOf(el);
+  for (let j = i - 1;j >= 0; j--) {
+    if (p.children[j].kind === 1 /* Element */)
+      return p.children[j];
+  }
+  return null;
+}
+function matchSelector(el, sel) {
+  return matchCompoundAt(el, sel, sel.compounds.length - 1);
+}
+function matchCompoundAt(el, sel, i) {
+  if (!matchCompound(el, sel.compounds[i]))
+    return false;
+  if (i === 0)
+    return true;
+  const comb = sel.combinators[i - 1];
+  if (comb === "descendant") {
+    let p = el.parent;
+    while (p !== null) {
+      if (p.kind === 1 /* Element */ && matchCompoundAt(p, sel, i - 1))
+        return true;
+      p = p.parent;
+    }
+    return false;
+  }
+  if (comb === "child") {
+    const p = el.parent;
+    if (p === null || p.kind !== 1 /* Element */)
+      return false;
+    return matchCompoundAt(p, sel, i - 1);
+  }
+  if (comb === "next-sibling") {
+    const s2 = prevElementSibling(el);
+    if (s2 === null)
+      return false;
+    return matchCompoundAt(s2, sel, i - 1);
+  }
+  let s = prevElementSibling(el);
+  while (s !== null) {
+    if (matchCompoundAt(s, sel, i - 1))
+      return true;
+    s = prevElementSibling(s);
+  }
+  return false;
+}
+function matchSelectorList(el, list) {
+  for (const sel of list)
+    if (matchSelector(el, sel))
+      return true;
+  return false;
+}
+
+// src/dom/api.ts
+function isElement(n) {
+  return n.kind === 1 /* Element */;
+}
+function walkElements(root, visit) {
+  const stack = [root];
+  while (stack.length > 0) {
+    const n = stack.pop();
+    if (isElement(n)) {
+      if (visit(n) === "stop")
+        return;
+    }
+    for (let i = n.children.length - 1;i >= 0; i--)
+      stack.push(n.children[i]);
+    if (n.tmplContent !== null) {
+      for (let i = n.tmplContent.children.length - 1;i >= 0; i--)
+        stack.push(n.tmplContent.children[i]);
+    }
+  }
+}
+function descendantsIncludingTemplate(root) {
+  const out = [];
+  const walk = (n) => {
+    for (const c of n.children) {
+      if (isElement(c))
+        out.push(c);
+      walk(c);
+    }
+    if (n.tmplContent !== null)
+      walk(n.tmplContent);
+  };
+  walk(root);
+  return out;
+}
+function getElementById(root, id) {
+  for (const el of descendantsIncludingTemplate(root)) {
+    const a = getAttr(el, "id");
+    if (a !== null && a.value === id)
+      return el;
+  }
+  return null;
+}
+function getElementsByTagName(root, name) {
+  const wanted = name === "*" ? null : name.toLowerCase();
+  const out = [];
+  walkElements(root, (el) => {
+    if (wanted === null || el.name === wanted)
+      out.push(el);
+  });
+  return out;
+}
+function getElementsByClassName(root, classNames) {
+  const wanted = classNames.split(/\s+/).filter((c) => c !== "");
+  if (wanted.length === 0)
+    return [];
+  const out = [];
+  walkElements(root, (el) => {
+    const a = getAttr(el, "class");
+    if (a === null)
+      return;
+    const have = a.value.split(/\s+/).filter((c) => c !== "");
+    for (const w of wanted)
+      if (!have.includes(w))
+        return;
+    out.push(el);
+  });
+  return out;
+}
+function parseSelectors(selector) {
+  return parseSelectorList(new CssTokenizer(selector).tokenizeAll());
+}
+function querySelector(root, selector) {
+  const list = parseSelectors(selector);
+  if (list === null)
+    return null;
+  let found = null;
+  walkElements(root, (el) => {
+    if (found === null && matchSelectorList(el, list)) {
+      found = el;
+      return "stop";
+    }
+  });
+  return found;
+}
+function querySelectorAll(root, selector) {
+  const list = parseSelectors(selector);
+  if (list === null)
+    return [];
+  const out = [];
+  walkElements(root, (el) => {
+    if (matchSelectorList(el, list))
+      out.push(el);
+  });
+  return out;
+}
+function documentElementOf(doc) {
+  for (const c of doc.children)
+    if (isElement(c))
+      return c;
+  return null;
+}
+function bodyOf(doc) {
+  const de = documentElementOf(doc);
+  if (de === null)
+    return null;
+  for (const c of de.children)
+    if (isElement(c) && c.name === "body")
+      return c;
+  return null;
+}
+function headOf(doc) {
+  const de = documentElementOf(doc);
+  if (de === null)
+    return null;
+  for (const c of de.children)
+    if (isElement(c) && c.name === "head")
+      return c;
+  return null;
+}
+function titleOf(doc) {
+  let title = null;
+  walkElements(doc, (el) => {
+    if (el.name === "title" && title === null) {
+      let t = "";
+      for (const c of el.children)
+        if (c.kind === 2 /* Text */)
+          t += c.data;
+      title = t.trim();
+      return "stop";
+    }
+  });
+  return title ?? "";
+}
+function setTitle(doc, value) {
+  let done = false;
+  walkElements(doc, (el) => {
+    if (el.name === "title" && !done) {
+      el.children = [];
+      if (value !== "") {
+        const t = createText(value);
+        appendChild(el, t);
+      }
+      done = true;
+      return "stop";
+    }
+  });
+  if (done)
+    return;
+  let head = headOf(doc);
+  if (head === null) {
+    const de = documentElementOf(doc);
+    if (de === null)
+      return;
+    head = new BNode(1 /* Element */, "head");
+    appendChild(de, head);
+    const i = de.children.indexOf(head);
+    const j = de.children.findIndex((c) => isElement(c) && c.name === "body");
+    if (j >= 0 && i > j) {
+      de.children.splice(i, 1);
+      de.children.splice(j, 0, head);
+      head.parent = de;
+    }
+  }
+  const titleEl = new BNode(1 /* Element */, "title");
+  appendChild(head, titleEl);
+  if (value !== "")
+    appendChild(titleEl, createText(value));
+}
+function elementChildren(n) {
+  return n.children.filter(isElement);
+}
+function parentElementOf(n) {
+  const p = n.parent;
+  return p !== null && isElement(p) ? p : null;
+}
+function textContentOf(n) {
+  if (n.kind === 2 /* Text */)
+    return n.data;
+  let out = "";
+  const walk = (x) => {
+    if (x.kind === 2 /* Text */) {
+      out += x.data;
+      return;
+    }
+    for (const c of x.children)
+      walk(c);
+  };
+  walk(n);
+  return out;
+}
+function setTextContent(n, value) {
+  for (const c of [...n.children])
+    removeChild(c);
+  if (value !== "")
+    appendChild(n, createText(value));
+}
+function clearChildren(n) {
+  for (const c of [...n.children])
+    removeChild(c);
+}
+function innerHtmlOf(el) {
+  return innerHtmlSerialize(el);
+}
+var VOID_TAGS = new Set([
+  "area",
+  "base",
+  "basefont",
+  "bgsound",
+  "br",
+  "col",
+  "embed",
+  "frame",
+  "hr",
+  "img",
+  "input",
+  "keygen",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr"
+]);
+function escapeHtmlText(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function escapeHtmlAttr(s) {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+}
+function innerHtmlSerialize(el) {
+  let out = "";
+  const walk = (n) => {
+    if (n.kind === 2 /* Text */) {
+      out += escapeHtmlText(n.data);
+      return;
+    }
+    if (n.kind === 3 /* Comment */) {
+      out += `<!--${n.data}-->`;
+      return;
+    }
+    if (n.kind !== 1 /* Element */)
+      return;
+    out += `<${n.name}`;
+    for (const a of n.attrs) {
+      out += ` ${a.local}="${escapeHtmlAttr(a.value)}"`;
+    }
+    out += ">";
+    if (VOID_TAGS.has(n.name))
+      return;
+    for (const c of n.children)
+      walk(c);
+    out += `</${n.name}>`;
+  };
+  for (const c of el.children)
+    walk(c);
+  return out;
+}
+function setInnerHtml(el, html) {
+  const { frag } = TreeBuilder.parseFragment({ ns: el.ns, name: el.name }, html, { scripting: false });
+  clearChildren(el);
+  for (const c of frag.children)
+    appendChild(el, c);
+}
+function getAttribute(el, name) {
+  const a = getAttr(el, name.toLowerCase());
+  return a === null ? null : a.value;
+}
+function hasAttribute(el, name) {
+  return getAttr(el, name.toLowerCase()) !== null;
+}
+function setAttribute(el, name, value) {
+  const local = name.toLowerCase();
+  for (const a of el.attrs) {
+    if (a.ns === "" && a.local === local) {
+      a.value = value;
+      return;
+    }
+  }
+  setAttr(el, "", local, value);
+}
+function removeAttribute(el, name) {
+  const local = name.toLowerCase();
+  for (let i = 0;i < el.attrs.length; i++) {
+    if (el.attrs[i].ns === "" && el.attrs[i].local === local) {
+      el.attrs.splice(i, 1);
+      return;
+    }
+  }
+}
+function classTokens(el) {
+  const v = getAttribute(el, "class");
+  return v === null ? [] : v.split(/\s+/).filter((c) => c !== "");
+}
+function setClassTokens(el, tokens) {
+  if (tokens.length === 0) {
+    removeAttribute(el, "class");
+    return;
+  }
+  setAttribute(el, "class", tokens.join(" "));
+}
+var classList = {
+  contains(el, token) {
+    return classTokens(el).includes(token);
+  },
+  add(el, ...tokens) {
+    const have = classTokens(el);
+    for (const t of tokens)
+      if (t !== "" && !have.includes(t))
+        have.push(t);
+    setClassTokens(el, have);
+  },
+  remove(el, ...tokens) {
+    const have = classTokens(el);
+    setClassTokens(el, have.filter((c) => !tokens.includes(c)));
+  },
+  toggle(el, token, force) {
+    const have = classTokens(el);
+    const idx = have.indexOf(token);
+    if (force === undefined) {
+      if (idx >= 0) {
+        have.splice(idx, 1);
+        setClassTokens(el, have);
+        return false;
+      }
+      have.push(token);
+      setClassTokens(el, have);
+      return true;
+    }
+    if (force && idx < 0) {
+      have.push(token);
+      setClassTokens(el, have);
+    } else if (!force && idx >= 0) {
+      have.splice(idx, 1);
+      setClassTokens(el, have);
+    }
+    return force === true;
+  },
+  replace(el, oldToken, newToken) {
+    const have = classTokens(el);
+    const idx = have.indexOf(oldToken);
+    if (idx < 0 || newToken === "")
+      return false;
+    if (!have.includes(newToken))
+      have[idx] = newToken;
+    setClassTokens(el, have);
+    return true;
+  },
+  tokens(el) {
+    return classTokens(el);
+  }
+};
+
+class DomEvent {
+  type;
+  bubbles;
+  cancelable;
+  target = null;
+  currentTarget = null;
+  eventPhase = 2;
+  defaultPrevented = false;
+  stopped = false;
+  stoppedImmediate = false;
+  errors = [];
+  constructor(type, opts = {}) {
+    this.type = type;
+    this.bubbles = opts.bubbles ?? false;
+    this.cancelable = opts.cancelable ?? false;
+  }
+  preventDefault() {
+    if (this.cancelable)
+      this.defaultPrevented = true;
+  }
+  stopPropagation() {
+    this.stopped = true;
+  }
+  stopImmediatePropagation() {
+    this.stopped = true;
+    this.stoppedImmediate = true;
+  }
+}
+var registry = new WeakMap;
+function recordsOf(node) {
+  let r = registry.get(node);
+  if (r === undefined) {
+    r = [];
+    registry.set(node, r);
+  }
+  return r;
+}
+function addEventListener(node, type, listener, capture = false) {
+  if (typeof listener !== "function")
+    return;
+  const recs = recordsOf(node);
+  for (const r of recs) {
+    if (r.type === type && r.listener === listener && r.capture === capture)
+      return;
+  }
+  recs.push({ type, listener, capture });
+}
+function removeEventListener(node, type, listener, capture = false) {
+  const recs = registry.get(node);
+  if (recs === undefined)
+    return;
+  for (let i = 0;i < recs.length; i++) {
+    if (recs[i].type === type && recs[i].listener === listener && recs[i].capture === capture) {
+      recs.splice(i, 1);
+      return;
+    }
+  }
+}
+function hasListenerFor(node, type) {
+  if (node === null)
+    return false;
+  const recs = registry.get(node);
+  if (recs === undefined)
+    return false;
+  return recs.some((r) => r.type === type);
+}
+function hasListenerChainFor(node, type) {
+  let n = node;
+  while (n !== null) {
+    if (hasListenerFor(n, type))
+      return true;
+    n = n.parent;
+  }
+  return false;
+}
+function dispatchEvent(node, event) {
+  const path = [node];
+  let p = node.parent;
+  while (p !== null) {
+    path.push(p);
+    p = p.parent;
+  }
+  event.target = node;
+  const runListener = (owner, r) => {
+    event.currentTarget = owner;
+    try {
+      r.listener(event);
+    } catch (err) {
+      event.errors.push(err);
+    }
+  };
+  event.eventPhase = 1;
+  for (let i = path.length - 1;i >= 1; i--) {
+    if (event.stopped)
+      return !event.defaultPrevented;
+    const n = path[i];
+    for (const r of [...registry.get(n) ?? []]) {
+      if (!r.capture || r.type !== event.type)
+        continue;
+      runListener(n, r);
+      if (event.stoppedImmediate)
+        return !event.defaultPrevented;
+    }
+  }
+  if (event.stopped)
+    return !event.defaultPrevented;
+  event.eventPhase = 2;
+  for (const r of [...registry.get(node) ?? []]) {
+    if (r.type !== event.type)
+      continue;
+    runListener(node, r);
+    if (event.stoppedImmediate)
+      return !event.defaultPrevented;
+  }
+  if (event.stopped)
+    return !event.defaultPrevented;
+  if (event.bubbles) {
+    event.eventPhase = 3;
+    for (let i = 1;i < path.length; i++) {
+      if (event.stopped)
+        return !event.defaultPrevented;
+      const n = path[i];
+      for (const r of [...registry.get(n) ?? []]) {
+        if (r.capture || r.type !== event.type)
+          continue;
+        runListener(n, r);
+        if (event.stoppedImmediate)
+          return !event.defaultPrevented;
+      }
+    }
+  }
+  return !event.defaultPrevented;
+}
+var EVENT_DEFAULTS = {
+  click: { bubbles: true, cancelable: true },
+  dblclick: { bubbles: true, cancelable: true },
+  input: { bubbles: true, cancelable: false },
+  change: { bubbles: true, cancelable: false },
+  submit: { bubbles: true, cancelable: true },
+  keydown: { bubbles: true, cancelable: true },
+  keyup: { bubbles: true, cancelable: true },
+  focus: { bubbles: false, cancelable: false },
+  blur: { bubbles: false, cancelable: false },
+  mouseover: { bubbles: true, cancelable: true },
+  mouseout: { bubbles: true, cancelable: true },
+  mousedown: { bubbles: true, cancelable: true },
+  mouseup: { bubbles: true, cancelable: true }
+};
+function triggerEvent(node, type, opts = {}) {
+  const defaults = EVENT_DEFAULTS[type] ?? { bubbles: false, cancelable: false };
+  const ev = new DomEvent(type, {
+    bubbles: opts.bubbles ?? defaults.bubbles,
+    cancelable: opts.cancelable ?? defaults.cancelable
+  });
+  dispatchEvent(node, ev);
+  return ev;
+}
 // src/ser/treeformat.ts
 function attrNameString(a) {
   return a.ns === "" ? a.local : `${a.ns} ${a.local}`;
@@ -6177,707 +7417,6 @@ function contextual(cp, t, prevJoins, nextJoins) {
 function shapeLogicalRun(text) {
   return shapeArabic(text);
 }
-// src/css/tokenizer.ts
-var CssTk;
-((CssTk2) => {
-  CssTk2[CssTk2["Ident"] = 0] = "Ident";
-  CssTk2[CssTk2["Function"] = 1] = "Function";
-  CssTk2[CssTk2["AtKeyword"] = 2] = "AtKeyword";
-  CssTk2[CssTk2["Hash"] = 3] = "Hash";
-  CssTk2[CssTk2["String"] = 4] = "String";
-  CssTk2[CssTk2["BadString"] = 5] = "BadString";
-  CssTk2[CssTk2["Number"] = 6] = "Number";
-  CssTk2[CssTk2["Percentage"] = 7] = "Percentage";
-  CssTk2[CssTk2["Dimension"] = 8] = "Dimension";
-  CssTk2[CssTk2["Delim"] = 9] = "Delim";
-  CssTk2[CssTk2["Whitespace"] = 10] = "Whitespace";
-  CssTk2[CssTk2["Comment"] = 11] = "Comment";
-  CssTk2[CssTk2["Colon"] = 12] = "Colon";
-  CssTk2[CssTk2["Semicolon"] = 13] = "Semicolon";
-  CssTk2[CssTk2["Comma"] = 14] = "Comma";
-  CssTk2[CssTk2["OpenSquare"] = 15] = "OpenSquare";
-  CssTk2[CssTk2["CloseSquare"] = 16] = "CloseSquare";
-  CssTk2[CssTk2["OpenParen"] = 17] = "OpenParen";
-  CssTk2[CssTk2["CloseParen"] = 18] = "CloseParen";
-  CssTk2[CssTk2["OpenCurly"] = 19] = "OpenCurly";
-  CssTk2[CssTk2["CloseCurly"] = 20] = "CloseCurly";
-  CssTk2[CssTk2["Cdo"] = 21] = "Cdo";
-  CssTk2[CssTk2["Cdc"] = 22] = "Cdc";
-  CssTk2[CssTk2["Eof"] = 23] = "Eof";
-})(CssTk ||= {});
-function tok(type, pos, value = "", num = 0, unit = "", flag = "unrestricted") {
-  return { type, pos, value, num, unit, flag };
-}
-function isWhitespace(c) {
-  return c === " " || c === "\t" || c === `
-` || c === "\f";
-}
-function isDigit(c) {
-  return c >= "0" && c <= "9";
-}
-function isHexDigit(c) {
-  return c >= "0" && c <= "9" || c >= "a" && c <= "f" || c >= "A" && c <= "F";
-}
-function hexValue(c) {
-  if (c >= "0" && c <= "9")
-    return c.charCodeAt(0) - 48;
-  if (c >= "a" && c <= "f")
-    return c.charCodeAt(0) - 97 + 10;
-  return c.charCodeAt(0) - 65 + 10;
-}
-function isLetter(c) {
-  return c >= "a" && c <= "z" || c >= "A" && c <= "Z";
-}
-function isIdentStart(c) {
-  if (c === "")
-    return false;
-  return isLetter(c) || c === "_" || c.charCodeAt(0) >= 128;
-}
-function isNameChar(c) {
-  return isIdentStart(c) || isDigit(c) || c === "-";
-}
-
-class CssTokenizer {
-  input;
-  i = 0;
-  constructor(input) {
-    this.input = input.replace(/\r\n?/g, `
-`).replace(/\f/g, `
-`);
-  }
-  tokenizeAll() {
-    const out = [];
-    for (;; ) {
-      const t = this.next();
-      out.push(t);
-      if (t.type === 23 /* Eof */)
-        break;
-    }
-    return out;
-  }
-  peek(offset = 0) {
-    return this.input.charAt(this.i + offset);
-  }
-  consumeEscape() {
-    this.i++;
-    const c = this.peek();
-    if (c === "") {
-      return "�";
-    }
-    if (c === `
-`)
-      return null;
-    if (isHexDigit(c)) {
-      let v = 0;
-      let n = 0;
-      while (n < 6 && isHexDigit(this.peek())) {
-        v = v * 16 + hexValue(this.peek());
-        this.i++;
-        n++;
-      }
-      if (isWhitespace(this.peek()))
-        this.i++;
-      if (v === 0 || v > 1114111 || v >= 55296 && v <= 57343)
-        return "�";
-      return String.fromCodePoint(v);
-    }
-    this.i++;
-    return c;
-  }
-  validEscapeAhead() {
-    const c = this.peek(1);
-    return c !== `
-`;
-  }
-  validEscapeAheadAt(idx) {
-    const c = this.input.charAt(idx);
-    return c !== `
-`;
-  }
-  identEscapeAhead(offset) {
-    return this.peek(offset) === "\\" && this.validEscapeAheadAt(offset + 1);
-  }
-  consumeIdentChars() {
-    let s = "";
-    for (;; ) {
-      const c = this.peek();
-      if (isNameChar(c)) {
-        s += c;
-        this.i++;
-      } else if (c === "\\" && this.validEscapeAhead()) {
-        s += this.consumeEscape();
-      } else {
-        break;
-      }
-    }
-    return s;
-  }
-  consumeNumber() {
-    let s = "";
-    const c0 = this.peek();
-    if (c0 === "+" || c0 === "-") {
-      s += c0;
-      this.i++;
-    }
-    while (isDigit(this.peek())) {
-      s += this.peek();
-      this.i++;
-    }
-    if (this.peek() === "." && isDigit(this.peek(1))) {
-      s += ".";
-      this.i++;
-      while (isDigit(this.peek())) {
-        s += this.peek();
-        this.i++;
-      }
-    }
-    if (this.peek().toLowerCase() === "e") {
-      const sign = this.peek(1);
-      if (isDigit(sign) || (sign === "+" || sign === "-") && isDigit(this.peek(2))) {
-        s += this.peek();
-        this.i++;
-        if (sign === "+" || sign === "-") {
-          s += sign;
-          this.i++;
-        }
-        while (isDigit(this.peek())) {
-          s += this.peek();
-          this.i++;
-        }
-      }
-    }
-    return Number(s);
-  }
-  startsNumber() {
-    const c = this.peek();
-    if (isDigit(c))
-      return true;
-    if (c === "+" || c === "-") {
-      const n = this.peek(1);
-      if (isDigit(n))
-        return true;
-      if (n === "." && isDigit(this.peek(2)))
-        return true;
-      return false;
-    }
-    if (c === "." && isDigit(this.peek(1)))
-      return true;
-    return false;
-  }
-  consumeString(quote, startPos) {
-    this.i++;
-    let s = "";
-    for (;; ) {
-      const c = this.peek();
-      if (c === "") {
-        return tok(5 /* BadString */, startPos, s);
-      }
-      if (c === quote) {
-        this.i++;
-        return tok(4 /* String */, startPos, s);
-      }
-      if (c === `
-`) {
-        this.i++;
-        return tok(5 /* BadString */, startPos, s);
-      }
-      if (c === "\\") {
-        const n = this.peek(1);
-        if (n === "") {
-          this.i++;
-          s += "�";
-          continue;
-        }
-        if (n === `
-`) {
-          this.i += 2;
-          continue;
-        }
-        const esc = this.consumeEscape();
-        if (esc === null) {
-          return tok(5 /* BadString */, startPos, s);
-        }
-        s += esc;
-        continue;
-      }
-      s += c;
-      this.i++;
-    }
-  }
-  next() {
-    const startPos = this.i;
-    const c = this.peek();
-    if (c === "")
-      return tok(23 /* Eof */, startPos);
-    if (isWhitespace(c)) {
-      while (isWhitespace(this.peek()))
-        this.i++;
-      return tok(10 /* Whitespace */, startPos);
-    }
-    if (c === "/" && this.peek(1) === "*") {
-      this.i += 2;
-      const end = this.input.indexOf("*/", this.i);
-      if (end < 0)
-        this.i = this.input.length;
-      else
-        this.i = end + 2;
-      return tok(11 /* Comment */, startPos);
-    }
-    if (c === '"' || c === "'")
-      return this.consumeString(c, startPos);
-    if (c === "#") {
-      const n = this.peek(1);
-      if (isNameChar(n) || this.identEscapeAhead(1)) {
-        const flag = isIdentStart(n) || n === "\\" && this.validEscapeAheadAt(2) ? "id" : "unrestricted";
-        this.i++;
-        const value = this.consumeIdentChars();
-        return tok(3 /* Hash */, startPos, value, 0, "", flag);
-      }
-      this.i++;
-      return tok(9 /* Delim */, startPos, "#");
-    }
-    if (this.startsNumber())
-      return this.consumeNumeric();
-    if (c === "@") {
-      const n = this.peek(1);
-      if (isIdentStart(n) || this.identEscapeAhead(1)) {
-        this.i++;
-        const value = this.consumeIdentChars();
-        return tok(2 /* AtKeyword */, startPos, value);
-      }
-      this.i++;
-      return tok(9 /* Delim */, startPos, "@");
-    }
-    if (c === "<" && this.peek(1) === "!" && this.peek(2) === "-" && this.peek(3) === "-") {
-      this.i += 4;
-      return tok(21 /* Cdo */, startPos);
-    }
-    if (c === "-" && this.peek(1) === "-" && this.peek(2) === ">") {
-      this.i += 3;
-      return tok(22 /* Cdc */, startPos);
-    }
-    if (isIdentStart(c))
-      return this.consumeIdentLike(startPos);
-    if (c === "-" && (isIdentStart(this.peek(1)) || this.peek(1) === "-" || this.identEscapeAhead(1))) {
-      return this.consumeIdentLike(startPos);
-    }
-    if (c === "\\" && this.validEscapeAhead())
-      return this.consumeIdentLike(startPos);
-    switch (c) {
-      case ":":
-        this.i++;
-        return tok(12 /* Colon */, startPos);
-      case ";":
-        this.i++;
-        return tok(13 /* Semicolon */, startPos);
-      case ",":
-        this.i++;
-        return tok(14 /* Comma */, startPos);
-      case "[":
-        this.i++;
-        return tok(15 /* OpenSquare */, startPos);
-      case "]":
-        this.i++;
-        return tok(16 /* CloseSquare */, startPos);
-      case "(":
-        this.i++;
-        return tok(17 /* OpenParen */, startPos);
-      case ")":
-        this.i++;
-        return tok(18 /* CloseParen */, startPos);
-      case "{":
-        this.i++;
-        return tok(19 /* OpenCurly */, startPos);
-      case "}":
-        this.i++;
-        return tok(20 /* CloseCurly */, startPos);
-    }
-    this.i++;
-    return tok(9 /* Delim */, startPos, c);
-  }
-  consumeIdentLike(startPos) {
-    let value = "";
-    const c0 = this.peek();
-    if (c0 === "\\") {
-      const esc = this.consumeEscape();
-      if (esc === null)
-        return tok(9 /* Delim */, startPos, "\\");
-      value += esc;
-      value += this.consumeIdentChars();
-    } else {
-      value = this.consumeIdentChars();
-    }
-    if (this.peek() === "(") {
-      this.i++;
-      return tok(1 /* Function */, startPos, value);
-    }
-    return tok(0 /* Ident */, startPos, value);
-  }
-  consumeNumeric() {
-    const startPos = this.i;
-    const num = this.consumeNumber();
-    const c = this.peek();
-    if (c === "%") {
-      this.i++;
-      return tok(7 /* Percentage */, startPos, "", num, "%");
-    }
-    if (isIdentStart(c) || c === "\\" && this.validEscapeAhead()) {
-      let unit = "";
-      if (c === "\\") {
-        const esc = this.consumeEscape();
-        if (esc === null)
-          return tok(6 /* Number */, startPos, "", num);
-        unit = esc + this.consumeIdentChars();
-      } else {
-        unit = this.consumeIdentChars();
-      }
-      return tok(8 /* Dimension */, startPos, "", num, unit);
-    }
-    return tok(6 /* Number */, startPos, "", num);
-  }
-}
-function tokenizeCss(input) {
-  return new CssTokenizer(input).tokenizeAll();
-}
-
-// src/css/select.ts
-function emptySimple() {
-  return { kind: "universal", name: "", attr: "", attrOp: null, attrValue: "", pseudo: null };
-}
-function skipWs(c) {
-  while (c.i < c.ts.length && c.ts[c.i].type === 10 /* Whitespace */)
-    c.i++;
-}
-function isIdentToken(t) {
-  return t.type === 0 /* Ident */;
-}
-function peekTok(c, offset = 0) {
-  const t = c.ts[c.i + offset];
-  return t === undefined ? null : t;
-}
-function parseSelectorList(ts) {
-  const c = { ts, i: 0 };
-  const out = [];
-  for (;; ) {
-    skipWs(c);
-    if (c.i >= c.ts.length)
-      break;
-    const t0 = c.ts[c.i];
-    if (t0.type === 23 /* Eof */)
-      break;
-    const sel = parseComplex(c);
-    if (sel === null)
-      return null;
-    out.push(sel);
-    skipWs(c);
-    const t = peekTok(c);
-    if (t === null)
-      break;
-    if (t.type === 23 /* Eof */)
-      break;
-    if (t.type === 14 /* Comma */) {
-      c.i++;
-      continue;
-    }
-    return null;
-  }
-  if (out.length === 0)
-    return null;
-  return out;
-}
-function parseComplex(c) {
-  const compounds = [];
-  const combinators = [];
-  const spec = [0, 0, 0];
-  skipWs(c);
-  const first = [];
-  if (!parseCompoundInto(c, first, spec) || first.length === 0)
-    return null;
-  compounds.push(first);
-  for (;; ) {
-    let sawWs = false;
-    while (peekTok(c) !== null && peekTok(c).type === 10 /* Whitespace */) {
-      c.i++;
-      sawWs = true;
-    }
-    const t = peekTok(c);
-    if (t === null || t.type === 23 /* Eof */)
-      break;
-    let comb = null;
-    if (t.type === 9 /* Delim */ && (t.value === ">" || t.value === "+" || t.value === "~")) {
-      comb = t.value === ">" ? "child" : t.value === "+" ? "next-sibling" : "later-sibling";
-      c.i++;
-      skipWs(c);
-    } else if (sawWs) {
-      comb = "descendant";
-    } else {
-      break;
-    }
-    const compound = [];
-    if (!parseCompoundInto(c, compound, spec) || compound.length === 0)
-      return null;
-    combinators.push(comb);
-    compounds.push(compound);
-  }
-  return { compounds, combinators, specificity: [spec[0], spec[1], spec[2]] };
-}
-function parseCompoundInto(c, out, spec) {
-  let any = false;
-  const t = peekTok(c);
-  if (t !== null) {
-    if (t.type === 9 /* Delim */ && t.value === "*") {
-      out.push({ ...emptySimple(), kind: "universal" });
-      c.i++;
-      any = true;
-    } else if (isIdentToken(t) && t.value !== "") {
-      out.push({ ...emptySimple(), kind: "type", name: t.value.toLowerCase() });
-      spec[2]++;
-      c.i++;
-      any = true;
-    }
-  }
-  for (;; ) {
-    const s = peekTok(c);
-    if (s === null || s.type === 23 /* Eof */)
-      break;
-    if (s.type === 3 /* Hash */ && s.flag === "id") {
-      out.push({ ...emptySimple(), kind: "id", name: s.value });
-      spec[0]++;
-      c.i++;
-      any = true;
-      continue;
-    }
-    if (s.type === 3 /* Hash */)
-      return false;
-    if (s.type === 9 /* Delim */ && s.value === ".") {
-      const n = peekTok(c, 1);
-      if (n !== null && isIdentToken(n)) {
-        out.push({ ...emptySimple(), kind: "class", name: n.value });
-        spec[1]++;
-        c.i += 2;
-        any = true;
-        continue;
-      }
-      return false;
-    }
-    if (s.type === 15 /* OpenSquare */) {
-      const attr = parseAttr(c);
-      if (attr === null)
-        return false;
-      out.push(attr);
-      spec[1]++;
-      any = true;
-      continue;
-    }
-    if (s.type === 12 /* Colon */) {
-      c.i++;
-      const n = peekTok(c);
-      if (n === null || !isIdentToken(n))
-        return false;
-      c.i++;
-      const name = n.value.toLowerCase();
-      if (name === "root" || name === "first-child" || name === "last-child") {
-        out.push({ ...emptySimple(), kind: "pseudo", pseudo: name });
-        spec[1]++;
-        any = true;
-        continue;
-      }
-      return false;
-    }
-    break;
-  }
-  return any;
-}
-function parseAttr(c) {
-  c.i++;
-  skipWs(c);
-  const nameTok = peekTok(c);
-  if (nameTok === null || !isIdentToken(nameTok))
-    return null;
-  c.i++;
-  skipWs(c);
-  const sel = { ...emptySimple(), kind: "attr", attr: nameTok.value.toLowerCase() };
-  const t = peekTok(c);
-  if (t === null)
-    return null;
-  if (t.type === 16 /* CloseSquare */) {
-    c.i++;
-    return sel;
-  }
-  if (t.type !== 9 /* Delim */)
-    return null;
-  let op = null;
-  if (t.value === "=") {
-    op = "=";
-    c.i++;
-  } else if (t.value === "~" || t.value === "|" || t.value === "^" || t.value === "$" || t.value === "*") {
-    const n = peekTok(c, 1);
-    if (n !== null && n.type === 9 /* Delim */ && n.value === "=") {
-      op = t.value + "=";
-      c.i += 2;
-    } else {
-      return null;
-    }
-  } else {
-    return null;
-  }
-  sel.attrOp = op;
-  skipWs(c);
-  const v = peekTok(c);
-  if (v === null)
-    return null;
-  if (v.type === 0 /* Ident */ || v.type === 4 /* String */)
-    sel.attrValue = v.value;
-  else
-    return null;
-  c.i++;
-  skipWs(c);
-  const close = peekTok(c);
-  if (close === null || close.type !== 16 /* CloseSquare */)
-    return null;
-  c.i++;
-  return sel;
-}
-function attrOf(el, name) {
-  const a = getAttr(el, name);
-  return a === null ? null : a.value;
-}
-function hasClass(el, cls) {
-  const v = attrOf(el, "class");
-  if (v === null)
-    return false;
-  const parts = v.split(/\s+/);
-  for (const p of parts)
-    if (p === cls)
-      return true;
-  return false;
-}
-function matchAttrOp(value, op, operand) {
-  switch (op) {
-    case "=":
-      return value === operand;
-    case "~=":
-      if (operand === "" || /\s/.test(operand))
-        return false;
-      for (const w of value.split(/\s+/))
-        if (w === operand)
-          return true;
-      return false;
-    case "|=":
-      return value === operand || value.startsWith(operand + "-");
-    case "^=":
-      return operand !== "" && value.startsWith(operand);
-    case "$=":
-      return operand !== "" && value.endsWith(operand);
-    case "*=":
-      return operand !== "" && value.includes(operand);
-  }
-}
-function matchSimple(el, s) {
-  switch (s.kind) {
-    case "universal":
-      return true;
-    case "type":
-      return el.ns === "" && el.name === s.name;
-    case "id":
-      return attrOf(el, "id") === s.name;
-    case "class":
-      return hasClass(el, s.name);
-    case "attr": {
-      const v = attrOf(el, s.attr);
-      if (v === null)
-        return false;
-      if (s.attrOp === null)
-        return true;
-      return matchAttrOp(v, s.attrOp, s.attrValue);
-    }
-    case "pseudo": {
-      if (s.pseudo === "root") {
-        return el.parent !== null && el.parent.kind === 0 /* Document */;
-      }
-      const parent = el.parent;
-      if (parent === null)
-        return false;
-      let idx = -1;
-      let count = 0;
-      for (let i = 0;i < parent.children.length; i++) {
-        const n = parent.children[i];
-        if (n.kind === 1 /* Element */) {
-          if (n === el)
-            idx = count;
-          count++;
-        }
-      }
-      if (idx < 0)
-        return false;
-      if (s.pseudo === "first-child")
-        return idx === 0;
-      return idx === count - 1;
-    }
-  }
-}
-function matchCompound(el, parts) {
-  for (const s of parts)
-    if (!matchSimple(el, s))
-      return false;
-  return true;
-}
-function prevElementSibling(el) {
-  const p = el.parent;
-  if (p === null)
-    return null;
-  const i = p.children.indexOf(el);
-  for (let j = i - 1;j >= 0; j--) {
-    if (p.children[j].kind === 1 /* Element */)
-      return p.children[j];
-  }
-  return null;
-}
-function matchSelector(el, sel) {
-  return matchCompoundAt(el, sel, sel.compounds.length - 1);
-}
-function matchCompoundAt(el, sel, i) {
-  if (!matchCompound(el, sel.compounds[i]))
-    return false;
-  if (i === 0)
-    return true;
-  const comb = sel.combinators[i - 1];
-  if (comb === "descendant") {
-    let p = el.parent;
-    while (p !== null) {
-      if (p.kind === 1 /* Element */ && matchCompoundAt(p, sel, i - 1))
-        return true;
-      p = p.parent;
-    }
-    return false;
-  }
-  if (comb === "child") {
-    const p = el.parent;
-    if (p === null || p.kind !== 1 /* Element */)
-      return false;
-    return matchCompoundAt(p, sel, i - 1);
-  }
-  if (comb === "next-sibling") {
-    const s2 = prevElementSibling(el);
-    if (s2 === null)
-      return false;
-    return matchCompoundAt(s2, sel, i - 1);
-  }
-  let s = prevElementSibling(el);
-  while (s !== null) {
-    if (matchCompoundAt(s, sel, i - 1))
-      return true;
-    s = prevElementSibling(s);
-  }
-  return false;
-}
-function matchSelectorList(el, list) {
-  for (const sel of list)
-    if (matchSelector(el, sel))
-      return true;
-  return false;
-}
-
 // src/css/parser.ts
 function evaluateMedia(prelude) {
   let idents = [];
@@ -7206,6 +7745,15 @@ function uaSheet() {
 function initialStyle() {
   return {
     display: "inline",
+    position: "static",
+    top: { type: "auto" },
+    right: { type: "auto" },
+    bottom: { type: "auto" },
+    left: { type: "auto" },
+    zIndex: "auto",
+    overflowX: "visible",
+    overflowY: "visible",
+    backgroundImage: null,
     color: { r: 0, g: 0, b: 0, a: 1 },
     backgroundColor: null,
     fontFamily: "serif",
@@ -7493,6 +8041,43 @@ function parseColor(ts) {
     return;
   }
   return;
+}
+function parseBackgroundImage(ts) {
+  const v = ts.filter((t) => t.type !== 10 /* Whitespace */ && t.type !== 11 /* Comment */ && t.type !== 23 /* Eof */);
+  if (v.length === 0)
+    return;
+  if (v.length === 1 && v[0].type === 0 /* Ident */ && v[0].value.toLowerCase() === "none")
+    return null;
+  if (v[0].type !== 1 /* Function */ || v[0].value.toLowerCase() !== "url")
+    return;
+  const inner = [];
+  let depth = 0;
+  for (let i = 1;i < v.length; i++) {
+    const t = v[i];
+    if (depth === 0 && t.type === 18 /* CloseParen */)
+      break;
+    if (t.type === 17 /* OpenParen */)
+      depth++;
+    if (t.type === 18 /* CloseParen */)
+      depth--;
+    inner.push(t);
+  }
+  if (inner.length === 0)
+    return;
+  if (inner.length === 1 && inner[0].type === 4 /* String */)
+    return inner[0].value;
+  if (inner.some((t) => t.type === 10 /* Whitespace */))
+    return;
+  let out = "";
+  for (const t of inner) {
+    if (t.type === 0 /* Ident */ || t.type === 9 /* Delim */ || t.type === 3 /* Hash */)
+      out += t.value;
+    else if (t.type === 6 /* Number */)
+      out += String(t.num);
+    else
+      return;
+  }
+  return out === "" ? undefined : out;
 }
 function parseLength(ts, ctx) {
   const v = ts.filter((t2) => t2.type !== 10 /* Whitespace */ && t2.type !== 11 /* Comment */ && t2.type !== 23 /* Eof */);
@@ -8001,23 +8586,124 @@ function applyOne(s, prop, value, ctx, parent) {
       setBorderColor(s, side, c === null ? { r: 0, g: 0, b: 0, a: 0 } : c);
       return;
     }
+    case "position": {
+      const v = value.filter((t) => t.type !== 10 /* Whitespace */ && t.type !== 11 /* Comment */ && t.type !== 23 /* Eof */);
+      if (v.length !== 1 || v[0].type !== 0 /* Ident */)
+        return;
+      const name = v[0].value.toLowerCase();
+      if (name === "static" || name === "relative" || name === "absolute" || name === "fixed") {
+        s.position = name;
+        return;
+      }
+      if (name === "sticky") {
+        s.position = "relative";
+        s.ledger.add("position 'sticky' -> relative (honest mapping)");
+        return;
+      }
+      s.ledger.add(`position '${name}' unsupported`);
+      return;
+    }
+    case "top":
+    case "right":
+    case "bottom":
+    case "left": {
+      const l = parseLength(value, ctx);
+      if (l === null) {
+        s.ledger.add(`${prop} value unsupported`);
+        return;
+      }
+      if (prop === "top")
+        s.top = l;
+      else if (prop === "right")
+        s.right = l;
+      else if (prop === "bottom")
+        s.bottom = l;
+      else
+        s.left = l;
+      return;
+    }
+    case "z-index": {
+      const v = value.filter((t2) => t2.type !== 10 /* Whitespace */ && t2.type !== 11 /* Comment */ && t2.type !== 23 /* Eof */);
+      if (v.length !== 1)
+        return;
+      const t = v[0];
+      if (t.type === 0 /* Ident */ && t.value.toLowerCase() === "auto") {
+        s.zIndex = "auto";
+        return;
+      }
+      if (t.type === 6 /* Number */ && Number.isInteger(t.num)) {
+        s.zIndex = t.num;
+        return;
+      }
+      s.ledger.add("z-index value unsupported (integer or auto)");
+      return;
+    }
+    case "overflow":
+    case "overflow-x":
+    case "overflow-y": {
+      const v = value.filter((t) => t.type !== 10 /* Whitespace */ && t.type !== 11 /* Comment */ && t.type !== 23 /* Eof */);
+      if (v.length === 0 || v.some((t) => t.type !== 0 /* Ident */)) {
+        s.ledger.add(`${prop} value unsupported`);
+        return;
+      }
+      const map = (name) => {
+        const n = name.toLowerCase();
+        if (n === "visible")
+          return "visible";
+        if (n === "hidden")
+          return "hidden";
+        if (n === "auto" || n === "scroll" || n === "clip")
+          return "hidden";
+        return null;
+      };
+      const first = map(v[0].value);
+      if (first === null) {
+        s.ledger.add(`${prop} '${v[0].value}' unsupported`);
+        return;
+      }
+      let second = first;
+      if (prop === "overflow" && v.length === 2) {
+        second = map(v[1].value);
+        if (second === null) {
+          s.ledger.add(`${prop} '${v[1].value}' unsupported`);
+          return;
+        }
+      }
+      if (prop === "overflow-x") {
+        s.overflowX = first;
+        if (first === "hidden" && v[0].value.toLowerCase() !== "hidden")
+          s.ledger.add(`overflow-x '${v[0].value}' -> hidden (clip model)`);
+        return;
+      }
+      if (prop === "overflow-y") {
+        s.overflowY = first;
+        if (first === "hidden" && v[0].value.toLowerCase() !== "hidden")
+          s.ledger.add(`overflow-y '${v[0].value}' -> hidden (clip model)`);
+        return;
+      }
+      s.overflowX = first;
+      s.overflowY = second;
+      if (v.length === 1 && v[0].value.toLowerCase() !== "hidden" && first === "hidden") {
+        s.ledger.add(`overflow '${v[0].value}' -> hidden (clip model)`);
+      }
+      return;
+    }
+    case "background-image": {
+      const parsed = parseBackgroundImage(value);
+      if (parsed === undefined) {
+        s.ledger.add("background-image value unsupported (url() or none)");
+        return;
+      }
+      s.backgroundImage = parsed;
+      return;
+    }
     case "text-decoration":
     case "text-decoration-line":
     case "text-transform":
     case "letter-spacing":
     case "word-spacing":
     case "text-indent":
-    case "overflow":
-    case "overflow-x":
-    case "overflow-y":
-    case "position":
-    case "top":
-    case "left":
-    case "right":
-    case "bottom":
-    case "z-index":
     case "background":
-    case "background-image":
     case "border-radius":
     case "list-style":
     case "list-style-type":
@@ -8214,6 +8900,13 @@ class FloatContext {
     return best;
   }
 }
+function intersectRects(a, b) {
+  if (a === null)
+    return b === null ? null : [b[0], b[1], b[2], b[3]];
+  if (b === null)
+    return [a[0], a[1], a[2], a[3]];
+  return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+}
 
 class LayoutEngine {
   styles;
@@ -8221,10 +8914,13 @@ class LayoutEngine {
   viewport;
   notes = [];
   effMemo = new Map;
-  constructor(styles, viewport, measurer) {
+  absFrames = [];
+  imageSize;
+  constructor(styles, viewport, measurer, imageSize = null) {
     this.styles = styles;
     this.viewport = viewport;
     this.measurer = measurer;
+    this.imageSize = imageSize;
   }
   styleOf(el) {
     const s = this.styles.get(el);
@@ -8356,6 +9052,8 @@ class LayoutEngine {
           continue;
         if (cs.float !== "none")
           continue;
+        if (cs.position === "absolute" || cs.position === "fixed")
+          continue;
         if (cs.display === "inline" || child.name === "br") {
           if (this.elementProducesInlineContent(child)) {
             sawInlineContent = true;
@@ -8414,6 +9112,15 @@ class LayoutEngine {
     return /\S/.test(data);
   }
   elementProducesInlineContent(el) {
+    if (el.name === "img" && el.ns === "") {
+      if ((getAttr(el, "alt")?.value ?? "").trim() !== "")
+        return true;
+      if (this.imageSize !== null && this.imageSize(el) !== null)
+        return true;
+      if (getAttr(el, "width") !== null || getAttr(el, "height") !== null)
+        return true;
+      return false;
+    }
     for (const child of el.children) {
       if (child.kind === 2 /* Text */) {
         const s = this.styleOf(el);
@@ -8427,6 +9134,8 @@ class LayoutEngine {
       if (cs.display === "none")
         continue;
       if (cs.float !== "none")
+        continue;
+      if (cs.position === "absolute" || cs.position === "fixed")
         continue;
       if (cs.display === "inline" || child.name === "br") {
         if (child.name === "br")
@@ -8455,10 +9164,20 @@ class LayoutEngine {
       return { root: null, notes: this.notes };
     }
     const fctx = new FloatContext;
+    const icbFrame = { el: null, box: null, clipIn: null, pending: [] };
+    this.absFrames.push(icbFrame);
     const root = this.layoutBlockBox(rootEl, s, 0, 0, this.viewport.width, this.viewport.height, fctx, true, null, true);
+    this.absFrames.pop();
+    if (icbFrame.pending.length > 0 && root !== null) {
+      const vp = [0, 0, this.viewport.width, this.viewport.height];
+      for (const entry of icbFrame.pending) {
+        const ab = this.layoutAbsoluteBox(entry, { x: 0, y: 0, w: this.viewport.width, h: this.viewport.height }, null, vp);
+        root.children.push(ab);
+      }
+    }
     return { root, notes: this.notes };
   }
-  layoutBlockBox(el, s, marginEdgeX, marginEdgeY, cbW, cbH, fctx, isBfcRoot, widthOverride, isDocRoot = false) {
+  layoutBlockBox(el, s, marginEdgeX, marginEdgeY, cbW, cbH, fctx, isBfcRoot, widthOverride, isDocRoot = false, clipIn = null, heightOverride = null) {
     const type = s.float === "none" ? s.display === "inline-block" ? "inline-block" : "block" : "float";
     const box = {
       type,
@@ -8471,8 +9190,16 @@ class LayoutEngine {
       children: [],
       runs: [],
       notes: [],
-      float: s.float
+      float: s.float,
+      clipOverride: null,
+      image: null,
+      relativeDx: 0,
+      relativeDy: 0
     };
+    const isPositionedCb = s.position !== "static";
+    if (isPositionedCb) {
+      this.absFrames.push({ el, box, clipIn, pending: [] });
+    }
     let contentW;
     let ml;
     let mr;
@@ -8509,11 +9236,14 @@ class LayoutEngine {
     if (s.display === "inline-block" && widthOverride === null && s.width.type === "auto") {
       const shrink = this.shrinkToFitWidth(el, s, cbW);
       contentW = shrink;
-      contentHeight = this.layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, childCbH, new FloatContext, true).contentHeight;
+      contentHeight = this.layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, childCbH, new FloatContext, true, clipIn).contentHeight;
     } else {
-      const childLayout = this.layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, childCbH, fctx, isBfcRoot || s.float !== "none" || s.display === "inline-block");
+      const childLayout = this.layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, childCbH, fctx, isBfcRoot || s.float !== "none" || s.display === "inline-block", clipIn);
       contentHeight = childLayout.contentHeight;
       box.lastPending = childLayout.lastPending;
+    }
+    if (heightOverride !== null) {
+      contentHeight = Math.max(0, heightOverride);
     }
     let usedContentH = contentHeight;
     if (s.height.type === "px") {
@@ -8550,9 +9280,21 @@ class LayoutEngine {
       }
       return own;
     })();
+    if (isPositionedCb) {
+      const frame = this.absFrames.pop();
+      this.layoutPendingAbsolutes(frame);
+    }
+    if (s.position === "relative") {
+      const dx = s.left.type !== "auto" ? resolveLen(s.left, cbW) : s.right.type !== "auto" ? -resolveLen(s.right, cbW) : 0;
+      const dy = s.top.type !== "auto" ? resolveLen(s.top, cbW) : s.bottom.type !== "auto" ? -resolveLen(s.bottom, cbW) : 0;
+      box.relativeDx = dx;
+      box.relativeDy = dy;
+      if (dx !== 0 || dy !== 0)
+        this.translateBox(box, dx, dy);
+    }
     return box;
   }
-  layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, cbH, fctx, isBfc) {
+  layoutBlockChildren(el, s, box, contentLeft, contentTop, contentW, cbW, cbH, fctx, isBfc, clipIn = null) {
     const ptUsed = Math.max(0, edge(s.paddingTop, cbW));
     const btUsed = LayoutEngine.usedBorderWidth(s, "top");
     const gCollapsesTop = !isBfc && ptUsed === 0 && btUsed === 0;
@@ -8587,14 +9329,34 @@ class LayoutEngine {
         const cs = this.styleOf(node);
         if (cs.display === "none")
           continue;
+        if (cs.position === "absolute" || cs.position === "fixed") {
+          const frame = this.absFrames[this.absFrames.length - 1];
+          if (frame !== undefined) {
+            frame.pending.push({ el: node, style: cs, staticX: contentLeft, staticY: y + (pending ?? 0) });
+          } else {
+            this.note(box, "absolute/fixed element with no containing-block frame (defensive skip)");
+          }
+          continue;
+        }
         if (cs.float !== "none") {
           this.floatOriginX = contentLeft;
-          const fb = this.layoutFloat(node, cs, contentW, cbH, fctx, y + (pending ?? 0));
+          const fb = this.layoutFloat(node, cs, contentW, cbH, fctx, y + (pending ?? 0), clipIn);
           box.children.push(fb);
           continue;
         }
+        if (node.name === "img" && node.ns === "") {
+          const imgBox = this.layoutImageElement(node, cs, contentW, cbH, clipIn);
+          if (imgBox !== null) {
+            items.push({ kind: "box", box: imgBox, style: cs, node });
+          } else {
+            const alt = getAttr(node, "alt")?.value ?? "";
+            if (alt !== "")
+              this.appendAltWords(alt, cs, node, items);
+          }
+          continue;
+        }
         if (cs.display === "inline-block") {
-          const ib = this.layoutInlineBlock(node, cs, contentW, cbH);
+          const ib = this.layoutInlineBlock(node, cs, contentW, cbH, clipIn);
           items.push({ kind: "box", box: ib, style: cs, node });
           continue;
         }
@@ -8613,7 +9375,7 @@ class LayoutEngine {
           const before = pending;
           pending = collapseMargins(collapseMargins(before, m.mtE), m.mbE);
           const borderTopWanted = y + pending;
-          const childBox2 = this.layoutBlockBox(node, cs, contentLeft, borderTopWanted - m.mtE, contentW, cbH, fctx, false, null);
+          const childBox2 = this.layoutBlockBox(node, cs, contentLeft, borderTopWanted - m.mtE, contentW, cbH, fctx, false, null, false, clipIn);
           box.children.push(childBox2);
           continue;
         }
@@ -8653,8 +9415,8 @@ class LayoutEngine {
             marginEdgeY = y;
           }
         }
-        const childBox = this.layoutBlockBox(node, cs, contentLeft, marginEdgeY, contentW, cbH, fctx, false, null);
-        const actualTop = childBox.y;
+        const childBox = this.layoutBlockBox(node, cs, contentLeft, marginEdgeY, contentW, cbH, fctx, false, null, false, clipIn);
+        const actualTop = childBox.y - childBox.relativeDy;
         const shift = borderTop - actualTop;
         if (shift !== 0)
           this.translateBox(childBox, 0, shift);
@@ -8683,6 +9445,9 @@ class LayoutEngine {
   translateBox(b, dx, dy) {
     b.x += dx;
     b.y += dy;
+    if (b.clipOverride !== null) {
+      b.clipOverride = [b.clipOverride[0] + dx, b.clipOverride[1] + dy, b.clipOverride[2] + dx, b.clipOverride[3] + dy];
+    }
     for (const c of b.children)
       this.translateBox(c, dx, dy);
     for (const r of b.runs) {
@@ -8735,7 +9500,11 @@ class LayoutEngine {
       children: [],
       runs: [],
       notes: [],
-      float: "none"
+      float: "none",
+      clipOverride: null,
+      image: null,
+      relativeDx: 0,
+      relativeDy: 0
     };
     const placed = [];
     for (const it of items) {
@@ -8793,7 +9562,11 @@ class LayoutEngine {
         children: [],
         runs: [],
         notes: [],
-        float: "none"
+        float: "none",
+        clipOverride: null,
+        image: null,
+        relativeDx: 0,
+        relativeDy: 0
       };
       const baseline = lineTop + line.ascent;
       const lineBottom = lineTop + lineH;
@@ -8851,7 +9624,9 @@ class LayoutEngine {
           children: [],
           runs: [],
           notes: [],
-          float: "none"
+          float: "none",
+          clipOverride: null,
+          image: null
         };
         ab.children.push(empty);
         ab.height += lh2;
@@ -8964,6 +9739,13 @@ class LayoutEngine {
   }
   shrinkToFitWidth(el, s, cbW) {
     const avail = Math.max(0, cbW - this.horizExtra(s, cbW));
+    if (el.name === "img" && el.ns === "") {
+      const size = this.imageBoxSize(el, s, cbW, null);
+      if (size !== null) {
+        const w2 = s.boxSizing === "border-box" ? size.w - this.horizExtra(s, cbW) : size.w;
+        return Math.max(0, Math.min(w2, avail));
+      }
+    }
     const maxC = this.maxContentWidth(el, s, cbW);
     const minC = this.minContentWidth(el, s, cbW);
     const w = Math.min(Math.max(minC, Math.min(maxC, avail)), avail);
@@ -9000,6 +9782,29 @@ class LayoutEngine {
         const cs = this.styleOf(n);
         if (cs.display === "none" || cs.float !== "none")
           continue;
+        if (cs.position === "absolute" || cs.position === "fixed")
+          continue;
+        if (n.name === "img" && n.ns === "") {
+          if (sum > 0) {
+            blockMax = Math.max(blockMax, sum);
+            sum = 0;
+          }
+          const size = this.imageBoxSize(n, cs, cbW, null);
+          const extra2 = this.horizExtra(cs, cbW);
+          if (size !== null) {
+            blockMax = Math.max(blockMax, size.w + extra2);
+          } else {
+            const alt = getAttr(n, "alt")?.value ?? "";
+            let altW = 0;
+            for (const p of alt.split(/\s+/)) {
+              if (p !== "")
+                altW += this.measurer(p, cs).width;
+            }
+            altW += Math.max(0, alt.split(/\s+/).filter((p) => p !== "").length - 1) * this.measurer(" ", cs).width;
+            blockMax = Math.max(blockMax, altW + extra2);
+          }
+          continue;
+        }
         if (cs.display === "inline") {
           walk(n.children, cs);
           continue;
@@ -9047,6 +9852,20 @@ class LayoutEngine {
         const cs = this.styleOf(n);
         if (cs.display === "none" || cs.float !== "none")
           continue;
+        if (cs.position === "absolute" || cs.position === "fixed")
+          continue;
+        if (n.name === "img" && n.ns === "") {
+          const size = this.imageBoxSize(n, cs, cbW, null);
+          if (size !== null) {
+            blockMax = Math.max(blockMax, size.w + this.horizExtra(cs, cbW));
+          } else {
+            for (const p of (getAttr(n, "alt")?.value ?? "").split(/\s+/)) {
+              if (p !== "")
+                longest = Math.max(longest, this.measurer(p, cs).width);
+            }
+          }
+          continue;
+        }
         if (cs.display === "inline") {
           walk(n.children, cs);
           continue;
@@ -9059,7 +9878,7 @@ class LayoutEngine {
     walk(el.children, s);
     return Math.max(longest, blockMax);
   }
-  layoutInlineBlock(el, s, cbW, cbH) {
+  layoutInlineBlock(el, s, cbW, cbH, clipIn = null) {
     let width = null;
     if (s.width.type !== "auto") {
       const w = Math.max(0, edge(s.width, cbW));
@@ -9071,27 +9890,98 @@ class LayoutEngine {
     } else {
       width = this.shrinkToFitWidth(el, s, cbW);
     }
-    const box = this.layoutBlockBox(el, s, 0, 0, cbW, cbH, new FloatContext, true, width);
+    const box = this.layoutBlockBox(el, s, 0, 0, cbW, cbH, new FloatContext, true, width, false, clipIn);
     return box;
   }
-  layoutFloat(el, s, cbW, cbH, fctx, desiredMarginEdgeY) {
+  imageBoxSize(el, s, cbW, cbH) {
+    const attrW = LayoutEngine.attrPx(getAttr(el, "width")?.value);
+    const attrH = LayoutEngine.attrPx(getAttr(el, "height")?.value);
+    const cssW = s.width.type === "px" ? Math.max(0, s.width.v) : s.width.type === "percent" ? Math.max(0, cbW * s.width.v / 100) : null;
+    const cssH = s.height.type === "px" ? Math.max(0, s.height.v) : s.height.type === "percent" && cbH !== null ? Math.max(0, cbH * s.height.v / 100) : null;
+    let w = cssW ?? attrW;
+    let h = cssH ?? attrH;
+    const natural = el.name === "img" && el.ns === "" && this.imageSize !== null ? this.imageSize(el) : null;
+    if (w !== null && h !== null)
+      return { w, h };
+    if (natural !== null && natural.width > 0 && natural.height > 0) {
+      if (w !== null && h === null)
+        h = Math.max(1, Math.round(natural.height * w / natural.width));
+      else if (h !== null && w === null)
+        w = Math.max(1, Math.round(natural.width * h / natural.height));
+      else {
+        w = natural.width;
+        h = natural.height;
+      }
+      return { w, h };
+    }
+    return null;
+  }
+  static attrPx(v) {
+    if (v === undefined)
+      return null;
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0 || !Number.isInteger(n))
+      return null;
+    return n;
+  }
+  layoutImageElement(el, s, cbW, cbH, clipIn) {
+    const size = this.imageBoxSize(el, s, cbW, cbH);
+    if (size === null)
+      return null;
+    const dims = this.resolveContentWidth(s, cbW);
+    const horizExtra = dims.pl + dims.pr + dims.bl + dims.br;
+    const vertExtra = dims.pt + dims.pb + dims.bt + dims.bb;
+    const contentW = s.boxSizing === "border-box" ? Math.max(0, size.w - horizExtra) : size.w;
+    const contentH = s.boxSizing === "border-box" ? Math.max(0, size.h - vertExtra) : size.h;
+    const box = this.layoutBlockBox(el, s, 0, 0, cbW, cbH, new FloatContext, true, contentW, false, clipIn, contentH);
+    const src = getAttr(el, "src")?.value ?? null;
+    if (src !== null && src !== "")
+      box.image = src;
+    return box;
+  }
+  appendAltWords(alt, style, node, items) {
+    const parts = alt.split(/\s+/).filter((p) => p !== "");
+    for (let i = 0;i < parts.length; i++) {
+      items.push({ kind: "word", text: parts[i], style, node, spaceBefore: i > 0, spaceAfter: i < parts.length - 1 });
+    }
+  }
+  layoutFloat(el, s, cbW, cbH, fctx, desiredMarginEdgeY, clipIn = null) {
     const side = s.float === "right" ? "right" : "left";
     let width = null;
-    if (s.width.type !== "auto") {
-      const w = Math.max(0, edge(s.width, cbW));
-      if (s.boxSizing === "border-box") {
-        const extra = Math.max(0, edge(s.paddingLeft, cbW)) + Math.max(0, edge(s.paddingRight, cbW)) + LayoutEngine.usedBorderWidth(s, "left") + LayoutEngine.usedBorderWidth(s, "right");
-        width = Math.max(0, w - extra);
-      } else {
-        width = w;
+    let heightOverride = null;
+    let imageSrc = null;
+    if (el.name === "img" && el.ns === "" && s.width.type === "auto") {
+      const size = this.imageBoxSize(el, s, cbW, cbH);
+      if (size !== null) {
+        const dims = this.resolveContentWidth(s, cbW);
+        const horizExtra = dims.pl + dims.pr + dims.bl + dims.br;
+        const vertExtra = dims.pt + dims.pb + dims.bt + dims.bb;
+        width = s.boxSizing === "border-box" ? Math.max(0, size.w - horizExtra) : size.w;
+        heightOverride = s.boxSizing === "border-box" ? Math.max(0, size.h - vertExtra) : size.h;
+        const src = getAttr(el, "src")?.value ?? null;
+        if (src !== null && src !== "")
+          imageSrc = src;
       }
-      if (width > cbW) {
-        width = Math.min(width, cbW);
-      }
-    } else {
-      width = this.shrinkToFitWidth(el, s, cbW);
     }
-    const box = this.layoutBlockBox(el, s, 0, 0, cbW, cbH, new FloatContext, true, width);
+    if (width === null) {
+      if (s.width.type !== "auto") {
+        const w = Math.max(0, edge(s.width, cbW));
+        if (s.boxSizing === "border-box") {
+          const extra = Math.max(0, edge(s.paddingLeft, cbW)) + Math.max(0, edge(s.paddingRight, cbW)) + LayoutEngine.usedBorderWidth(s, "left") + LayoutEngine.usedBorderWidth(s, "right");
+          width = Math.max(0, w - extra);
+        } else {
+          width = w;
+        }
+        if (width > cbW) {
+          width = Math.min(width, cbW);
+        }
+      } else {
+        width = this.shrinkToFitWidth(el, s, cbW);
+      }
+    }
+    const box = this.layoutBlockBox(el, s, 0, 0, cbW, cbH, new FloatContext, true, width, false, clipIn, heightOverride);
+    if (imageSrc !== null)
+      box.image = imageSrc;
     const mt = s.marginTop.type === "auto" ? 0 : Math.max(0, edge(s.marginTop, cbW));
     const mb = s.marginBottom.type === "auto" ? 0 : Math.max(0, edge(s.marginBottom, cbW));
     const ml = s.marginLeft.type === "auto" ? 0 : Math.max(0, edge(s.marginLeft, cbW));
@@ -9155,9 +10045,99 @@ class LayoutEngine {
     return box;
   }
   floatOriginX = 0;
+  layoutPendingAbsolutes(frame) {
+    if (frame.pending.length === 0 || frame.box === null)
+      return;
+    const fb = frame.box;
+    const bl = LayoutEngine.usedBorderWidth(fb.style, "left");
+    const br = LayoutEngine.usedBorderWidth(fb.style, "right");
+    const bt = LayoutEngine.usedBorderWidth(fb.style, "top");
+    const bb = LayoutEngine.usedBorderWidth(fb.style, "bottom");
+    const padRect = [
+      fb.x + bl,
+      fb.y + bt,
+      fb.x + fb.width - br,
+      fb.y + fb.height - bb
+    ];
+    const clipsContent = fb.style.overflowX === "hidden" || fb.style.overflowY === "hidden";
+    const childClip = clipsContent ? intersectRects(frame.clipIn, padRect) : frame.clipIn;
+    const vp = [0, 0, this.viewport.width, this.viewport.height];
+    for (const entry of frame.pending) {
+      if (entry.style.position === "fixed") {
+        const ab2 = this.layoutAbsoluteBox(entry, { x: 0, y: 0, w: this.viewport.width, h: this.viewport.height }, null, vp);
+        fb.children.push(ab2);
+        continue;
+      }
+      const ab = this.layoutAbsoluteBox(entry, { x: padRect[0], y: padRect[1], w: padRect[2] - padRect[0], h: padRect[3] - padRect[1] }, childClip, vp);
+      fb.children.push(ab);
+    }
+    frame.pending = [];
+  }
+  layoutAbsoluteBox(entry, cb, clip, vp) {
+    const el = entry.el;
+    const s = entry.style;
+    let contentW;
+    if (s.width.type !== "auto") {
+      const raw = edge(s.width, cb.w);
+      const extra = Math.max(0, edge(s.paddingLeft, cb.w)) + Math.max(0, edge(s.paddingRight, cb.w)) + LayoutEngine.usedBorderWidth(s, "left") + LayoutEngine.usedBorderWidth(s, "right");
+      contentW = s.boxSizing === "border-box" ? Math.max(0, raw - extra) : Math.max(0, raw);
+    } else {
+      contentW = this.shrinkToFitWidth(el, s, cb.w);
+    }
+    const mt = s.marginTop.type === "auto" ? 0 : edge(s.marginTop, cb.w);
+    const mb = s.marginBottom.type === "auto" ? 0 : edge(s.marginBottom, cb.w);
+    const ml = s.marginLeft.type === "auto" ? 0 : edge(s.marginLeft, cb.w);
+    const mr = s.marginRight.type === "auto" ? 0 : edge(s.marginRight, cb.w);
+    let heightOverride = null;
+    let imageSrc = null;
+    if (el.name === "img" && el.ns === "") {
+      const size = this.imageBoxSize(el, s, cb.w, cb.h);
+      if (size !== null) {
+        const dimsA = this.resolveContentWidth(s, cb.w);
+        const vertExtraA = dimsA.pt + dimsA.pb + dimsA.bt + dimsA.bb;
+        heightOverride = s.boxSizing === "border-box" ? Math.max(0, size.h - vertExtraA) : size.h;
+        const src = getAttr(el, "src")?.value ?? null;
+        if (src !== null && src !== "")
+          imageSrc = src;
+      }
+    }
+    const box = this.layoutBlockBox(el, s, 0, 0, cb.w, cb.h, new FloatContext, true, contentW, false, clip, heightOverride);
+    if (imageSrc !== null)
+      box.image = imageSrc;
+    const outerW = box.width + ml + mr;
+    const outerH = box.height + mt + mb;
+    let x;
+    if (s.left.type !== "auto") {
+      x = cb.x + edge(s.left, cb.w) + ml;
+    } else if (s.right.type !== "auto") {
+      x = cb.x + cb.w - edge(s.right, cb.w) - mr - box.width;
+    } else {
+      x = entry.staticX + ml;
+    }
+    let y;
+    if (s.top.type !== "auto") {
+      y = cb.y + edge(s.top, cb.w) + mt;
+    } else if (s.bottom.type !== "auto") {
+      y = cb.y + cb.h - edge(s.bottom, cb.w) - mb - box.height;
+    } else {
+      y = entry.staticY + mt;
+    }
+    if (s.top.type !== "auto" && s.bottom.type !== "auto" && s.height.type === "auto") {
+      const targetBorderH = cb.h - edge(s.top, cb.w) - edge(s.bottom, cb.w) - mt - mb;
+      if (Number.isFinite(targetBorderH) && targetBorderH > box.height) {
+        box.height = targetBorderH;
+      }
+    }
+    const dx = x - box.x;
+    const dy = y - box.y;
+    if (dx !== 0 || dy !== 0)
+      this.translateBox(box, dx, dy);
+    box.clipOverride = s.position === "fixed" ? null : intersectRects(clip, vp);
+    return box;
+  }
 }
-function layoutDocument(doc, viewport, styles, measurer) {
-  const engine = new LayoutEngine(styles, viewport, measurer);
+function layoutDocument(doc, viewport, styles, measurer, options = {}) {
+  const engine = new LayoutEngine(styles, viewport, measurer, options.imageSize ?? null);
   return engine.layoutDocument(doc);
 }
 // src/host/eventloop.ts
@@ -17086,6 +18066,570 @@ class Interpreter {
     return result;
   }
 }
+// src/script/runtime.ts
+function dp(value) {
+  return { kind: "data", value, writable: true, enumerable: true, configurable: true };
+}
+function dpe(value) {
+  return { kind: "data", value, writable: false, enumerable: true, configurable: true };
+}
+var JS_TYPE_TEXT = new Set(["", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript"]);
+
+class ScriptRuntime {
+  doc;
+  interp;
+  opts;
+  bridgeByNode = new Map;
+  nodeByObj = new Map;
+  eventObjByEvent = new Map;
+  timers = new Map;
+  nextTimerId = 1;
+  documentObj;
+  constructor(doc, opts = {}) {
+    this.doc = doc;
+    this.opts = opts;
+    this.interp = new Interpreter({
+      maxSteps: opts.maxSteps,
+      globals: {}
+    });
+    this.documentObj = this.buildDocument();
+    this.bridgeByNode.set(doc, { obj: this.documentObj, node: doc });
+    this.nodeByObj.set(this.documentObj, doc);
+    this.interp.globalObj.properties.set("window", dpe(this.interp.globalObj));
+    this.interp.globalObj.properties.set("document", dpe(this.documentObj));
+    this.buildGlobalAliases();
+  }
+  formatValue(v, depth = 0) {
+    if (typeof v === "string")
+      return v;
+    if (v === null)
+      return "null";
+    if (v === undefined)
+      return "undefined";
+    if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint")
+      return String(v);
+    if (typeof v === "symbol")
+      return String(v);
+    if (depth > 3)
+      return "…";
+    const o = v;
+    if (o.kind === "array") {
+      const len = arrayLength(o);
+      const parts2 = [];
+      for (let i = 0;i < len && i < 32; i++) {
+        parts2.push(this.formatValue(this.interp.getProperty(o, String(i)), depth + 1));
+      }
+      return `[${parts2.join(", ")}${len > 32 ? ", …" : ""}]`;
+    }
+    if (o.fn !== null)
+      return `ƒ ${fnName(o)}`;
+    if (o.kind === "error") {
+      const msg = this.interp.getProperty(o, "message");
+      return `${errorName(o)}: ${typeof msg === "string" ? msg : ""}`;
+    }
+    const keys = this.interp.ownEnumerableKeys(o).filter((k) => typeof k === "string");
+    const parts = [];
+    for (const k of keys.slice(0, 24)) {
+      parts.push(`${k}: ${this.formatValue(this.interp.getProperty(o, k), depth + 1)}`);
+    }
+    return `{${parts.join(", ")}${keys.length > 24 ? ", …" : ""}}`;
+  }
+  buildConsole() {
+    const consoleObj = new JSObject("object", this.interp.objectProto);
+    const hostConsole = this.opts.console ?? {};
+    const mk = (key) => {
+      const hostFn = hostConsole[key] ?? (() => {});
+      const fn = this.interp.mkBuiltin(key, 0, (_t, args) => {
+        const text = args.map((a) => this.formatValue(a)).join(" ");
+        hostFn(text);
+        return;
+      });
+      consoleObj.properties.set(key, dp(fn));
+    };
+    mk("log");
+    mk("warn");
+    mk("error");
+    return consoleObj;
+  }
+  buildGlobalAliases() {
+    this.interp.globalObj.properties.set("console", dpe(this.buildConsole()));
+    const loop = this.opts.eventLoop;
+    if (loop !== undefined) {
+      const setT = this.interp.mkBuiltin("setTimeout", 2, (_t, args) => {
+        const fn = args[0];
+        const ms = typeof args[1] === "number" ? args[1] : 0;
+        if (fn === null || typeof fn !== "object" || fn.fn === null)
+          return 0;
+        const id = this.nextTimerId++;
+        const handle = loop.setTimeout(() => {
+          try {
+            this.interp.callFunction(fn, undefined, []);
+          } catch (err) {
+            this.reportListenerError(err);
+          }
+        }, ms);
+        this.timers.set(id, { handle });
+        return id;
+      });
+      this.interp.globalObj.properties.set("setTimeout", dp(setT));
+      const clearT = this.interp.mkBuiltin("clearTimeout", 1, (_t, args) => {
+        const id = typeof args[0] === "number" ? args[0] : NaN;
+        const rec = this.timers.get(id);
+        if (rec !== undefined) {
+          loop.clearTimeout(rec.handle);
+          this.timers.delete(id);
+        }
+        return;
+      });
+      this.interp.globalObj.properties.set("clearTimeout", dp(clearT));
+    }
+  }
+  reportListenerError(err) {
+    const message = bscriptErrorText(this.interp, err);
+    this.opts.onScriptError?.({ kind: "runtime", message, index: -1 });
+  }
+  mkBuiltinOn(name, length, impl) {
+    return this.interp.mkBuiltin(name, length, (_t, args, _interp, _ctx) => impl(args));
+  }
+  accessorOf(owner, key, get, set) {
+    const getter = this.interp.mkBuiltin(`get ${key}`, 0, () => get());
+    const setter = this.interp.mkBuiltin(`set ${key}`, 1, (_t, args) => {
+      set(args[0]);
+      return;
+    });
+    owner.properties.set(key, { kind: "accessor", getter, setter, enumerable: true, configurable: true });
+  }
+  readonlyAccessor(owner, key, get) {
+    const getter = this.interp.mkBuiltin(`get ${key}`, 0, () => get());
+    owner.properties.set(key, { kind: "accessor", getter, setter: null, enumerable: true, configurable: true });
+  }
+  buildNodeObj(node) {
+    const existing = this.bridgeByNode.get(node);
+    if (existing !== undefined)
+      return existing.obj;
+    const obj = new JSObject(node.kind === 1 /* Element */ ? "object" : "object", this.interp.objectProto);
+    this.bridgeByNode.set(node, { obj, node });
+    this.nodeByObj.set(obj, node);
+    const isEl = node.kind === 1 /* Element */;
+    const isDoc = node.kind === 0 /* Document */;
+    const isText = node.kind === 2 /* Text */;
+    if (isEl) {
+      obj.properties.set("tagName", dpe(node.ns === "" ? node.name.toUpperCase() : node.name));
+      obj.properties.set("nodeName", dpe(node.ns === "" ? node.name.toUpperCase() : node.name));
+      obj.properties.set("nodeType", dpe(1));
+    } else if (isDoc) {
+      obj.properties.set("nodeName", dpe("#document"));
+      obj.properties.set("nodeType", dpe(9));
+    } else if (isText) {
+      obj.properties.set("nodeName", dpe("#text"));
+      obj.properties.set("nodeType", dpe(3));
+    } else {
+      obj.properties.set("nodeName", dpe("#comment"));
+      obj.properties.set("nodeType", dpe(8));
+    }
+    if (!isDoc) {
+      this.accessorOf(obj, "textContent", () => textContentOf(node), (v) => {
+        if (isText)
+          node.data = typeof v === "string" ? v : v === null || v === undefined ? "" : String(v);
+        else
+          setTextContent(node, esToStr(this.interp, v));
+      });
+    }
+    if (isText) {
+      this.accessorOf(obj, "nodeValue", () => node.data, (v) => {
+        node.data = esToStr(this.interp, v);
+      });
+    }
+    if (isEl) {
+      this.accessorOf(obj, "innerHTML", () => innerHtmlOf(node), (v) => setInnerHtml(node, esToStr(this.interp, v)));
+      const attrMethod = (name, length, impl) => {
+        obj.properties.set(name, dp(this.mkBuiltinOn(name, length, impl)));
+      };
+      attrMethod("getAttribute", 1, (args) => {
+        const a = getAttribute(node, esToStr(this.interp, args[0]));
+        return a === null ? null : a;
+      });
+      attrMethod("setAttribute", 2, (args) => {
+        setAttribute(node, esToStr(this.interp, args[0]), esToStr(this.interp, args[1]));
+        return;
+      });
+      attrMethod("removeAttribute", 1, (args) => {
+        removeAttribute(node, esToStr(this.interp, args[0]));
+        return;
+      });
+      attrMethod("hasAttribute", 1, (args) => hasAttribute(node, esToStr(this.interp, args[0])));
+      this.accessorOf(obj, "id", () => getAttribute(node, "id"), (v) => setAttribute(node, "id", esToStr(this.interp, v)));
+      obj.properties.set("classList", dp(this.buildClassList(node)));
+      attrMethod("appendChild", 1, (args) => {
+        const child = this.unwrapNode(args[0]);
+        if (child === null)
+          throw new Error("appendChild: argument is not a node");
+        if (child === node)
+          throw new Error("appendChild: cannot append a node to itself");
+        if (isAncestorOf(node, child))
+          throw new Error("appendChild: would create a cycle");
+        removeChild(child);
+        appendChild(node, child);
+        return args[0];
+      });
+      attrMethod("insertBefore", 2, (args) => {
+        const child = this.unwrapNode(args[0]);
+        if (child === null)
+          throw new Error("insertBefore: argument is not a node");
+        const ref = args[1] === null || args[1] === undefined ? null : this.unwrapNode(args[1]);
+        if (ref !== null && ref.parent !== node)
+          throw new Error("insertBefore: reference node is not a child");
+        removeChild(child);
+        insertBefore(node, child, ref);
+        return args[0];
+      });
+      attrMethod("removeChild", 1, (args) => {
+        const child = this.unwrapNode(args[0]);
+        if (child === null || child.parent !== node)
+          throw new Error("removeChild: node is not a child of this node");
+        removeChild(child);
+        return args[0];
+      });
+      attrMethod("replaceChild", 2, (args) => {
+        const newChild = this.unwrapNode(args[0]);
+        const oldChild = this.unwrapNode(args[1]);
+        if (newChild === null || oldChild === null || oldChild.parent !== node) {
+          throw new Error("replaceChild: bad arguments");
+        }
+        if (isAncestorOf(node, newChild))
+          throw new Error("replaceChild: would create a cycle");
+        removeChild(newChild);
+        insertBefore(node, newChild, oldChild);
+        removeChild(oldChild);
+        return args[1];
+      });
+      this.readonlyAccessor(obj, "children", () => this.wrapArray(elementChildren(node).map((c) => this.wrapNode(c))));
+      attrMethod("addEventListener", 2, (args) => {
+        this.bridgingAddListener(node, args);
+        return;
+      });
+      attrMethod("removeEventListener", 2, (args) => {
+        const type = esToStr(this.interp, args[0]);
+        const fn = args[1];
+        const rec = this.eventListenerByFn.get(fn);
+        if (rec !== undefined && rec.fn === fn) {
+          removeEventListener(node, type, rec.hostListener, rec.capture);
+          this.eventListenerByFn.delete(fn);
+        }
+        return;
+      });
+      attrMethod("dispatchEvent", 1, (args) => {
+        const type = esToStr(this.interp, args[0]);
+        const ev = triggerEvent(node, type);
+        return ev.defaultPrevented === false;
+      });
+    }
+    this.readonlyAccessor(obj, "parentNode", () => node.parent !== null ? this.wrapNode(node.parent) : null);
+    this.readonlyAccessor(obj, "parentElement", () => {
+      const pe = parentElementOf(node);
+      return pe !== null ? this.wrapNode(pe) : null;
+    });
+    this.readonlyAccessor(obj, "firstChild", () => node.children.length > 0 ? this.wrapNode(node.children[0]) : null);
+    this.readonlyAccessor(obj, "lastChild", () => node.children.length > 0 ? this.wrapNode(node.children[node.children.length - 1]) : null);
+    this.readonlyAccessor(obj, "nextSibling", () => {
+      const p = node.parent;
+      if (p === null)
+        return null;
+      const i = p.children.indexOf(node);
+      return i >= 0 && i + 1 < p.children.length ? this.wrapNode(p.children[i + 1]) : null;
+    });
+    this.readonlyAccessor(obj, "previousSibling", () => {
+      const p = node.parent;
+      if (p === null)
+        return null;
+      const i = p.children.indexOf(node);
+      return i > 0 ? this.wrapNode(p.children[i - 1]) : null;
+    });
+    return obj;
+  }
+  eventListenerByFn = new Map;
+  bridgingAddListener(node, args) {
+    const type = esToStr(this.interp, args[0]);
+    const fn = args[1];
+    if (fn === null || typeof fn !== "object" || fn.fn === null)
+      return;
+    const fnObj = fn;
+    const captureArg = args[2];
+    const capture = typeof captureArg === "boolean" ? captureArg : captureArg !== null && typeof captureArg === "object" ? this.interp.toBoolean(this.interp.getProperty(captureArg, "capture")) : false;
+    let rec = this.eventListenerByFn.get(fnObj);
+    if (rec === undefined) {
+      const hostListener = (ev) => {
+        const evObj = this.ensureEventObj(ev);
+        evObj.properties.set("target", dp(ev.target !== null ? this.wrapNode(ev.target) : null));
+        evObj.properties.set("currentTarget", dp(ev.currentTarget !== null ? this.wrapNode(ev.currentTarget) : null));
+        evObj.properties.set("eventPhase", dpe(ev.eventPhase));
+        try {
+          this.interp.callFunction(fnObj, undefined, [evObj]);
+        } catch (err) {
+          this.reportListenerError(err);
+        }
+      };
+      rec = { fn: fnObj, hostListener, capture };
+      this.eventListenerByFn.set(fnObj, rec);
+    }
+    addEventListener(node, type, rec.hostListener, capture);
+  }
+  ensureEventObj(ev) {
+    let obj = this.eventObjByEvent.get(ev);
+    if (obj !== undefined)
+      return obj;
+    obj = new JSObject("object", this.interp.objectProto);
+    obj.properties.set("type", dpe(ev.type));
+    obj.properties.set("bubbles", dpe(ev.bubbles));
+    obj.properties.set("cancelable", dpe(ev.cancelable));
+    obj.properties.set("target", dp(null));
+    obj.properties.set("currentTarget", dp(null));
+    obj.properties.set("defaultPrevented", dp(ev.defaultPrevented));
+    const pd = this.interp.mkBuiltin("preventDefault", 0, () => {
+      ev.preventDefault();
+      obj.properties.set("defaultPrevented", dp(ev.defaultPrevented));
+      return;
+    });
+    const sp = this.interp.mkBuiltin("stopPropagation", 0, () => {
+      ev.stopPropagation();
+      return;
+    });
+    obj.properties.set("preventDefault", dp(pd));
+    obj.properties.set("stopPropagation", dp(sp));
+    this.eventObjByEvent.set(ev, obj);
+    return obj;
+  }
+  wrapNode(node) {
+    return this.buildNodeObj(node);
+  }
+  unwrapNode(v) {
+    if (v === null || typeof v !== "object")
+      return null;
+    const node = this.nodeByObj.get(v);
+    return node === undefined ? null : node;
+  }
+  wrapArray(items) {
+    const arr = new JSObject("array", this.interp.arrayProto);
+    for (let i = 0;i < items.length; i++)
+      arr.properties.set(String(i), dp(items[i]));
+    arr.properties.set("length", dpe(items.length));
+    return arr;
+  }
+  buildClassList(node) {
+    const obj = new JSObject("object", this.interp.objectProto);
+    const mk = (name, length, impl) => {
+      obj.properties.set(name, dp(this.mkBuiltinOn(name, length, impl)));
+    };
+    mk("contains", 1, (args) => classList.contains(node, esToStr(this.interp, args[0])));
+    mk("add", 1, (args) => {
+      for (const a of args)
+        classList.add(node, esToStr(this.interp, a));
+      return;
+    });
+    mk("remove", 1, (args) => {
+      for (const a of args)
+        classList.remove(node, esToStr(this.interp, a));
+      return;
+    });
+    mk("toggle", 1, (args) => {
+      if (args.length >= 2 && typeof args[1] === "boolean")
+        return classList.toggle(node, esToStr(this.interp, args[0]), args[1]);
+      return classList.toggle(node, esToStr(this.interp, args[0]));
+    });
+    mk("replace", 2, (args) => classList.replace(node, esToStr(this.interp, args[0]), esToStr(this.interp, args[1])));
+    this.readonlyAccessor(obj, "length", () => classList.tokens(node).length);
+    mk("toString", 0, () => classList.tokens(node).join(" "));
+    return obj;
+  }
+  buildDocument() {
+    const obj = new JSObject("object", this.interp.objectProto);
+    const doc = this.doc;
+    const mk = (name, length, impl) => {
+      obj.properties.set(name, dp(this.mkBuiltinOn(name, length, impl)));
+    };
+    this.readonlyAccessor(obj, "documentElement", () => {
+      const de = documentElementOf(doc);
+      return de !== null ? this.wrapNode(de) : null;
+    });
+    this.readonlyAccessor(obj, "body", () => {
+      const b = bodyOf(doc);
+      return b !== null ? this.wrapNode(b) : null;
+    });
+    this.readonlyAccessor(obj, "head", () => {
+      const h = headOf(doc);
+      return h !== null ? this.wrapNode(h) : null;
+    });
+    this.accessorOf(obj, "title", () => titleOf(doc), (v) => setTitle(doc, esToStr(this.interp, v)));
+    mk("getElementById", 1, (args) => {
+      const el = getElementById(doc, esToStr(this.interp, args[0]));
+      return el !== null ? this.wrapNode(el) : null;
+    });
+    mk("getElementsByTagName", 1, (args) => {
+      const els = getElementsByTagName(doc, esToStr(this.interp, args[0]));
+      return this.wrapArray(els.map((e) => this.wrapNode(e)));
+    });
+    mk("getElementsByClassName", 1, (args) => {
+      const els = getElementsByClassName(doc, esToStr(this.interp, args[0]));
+      return this.wrapArray(els.map((e) => this.wrapNode(e)));
+    });
+    mk("querySelector", 1, (args) => {
+      const el = querySelector(doc, esToStr(this.interp, args[0]));
+      return el !== null ? this.wrapNode(el) : null;
+    });
+    mk("querySelectorAll", 1, (args) => {
+      const els = querySelectorAll(doc, esToStr(this.interp, args[0]));
+      return this.wrapArray(els.map((e) => this.wrapNode(e)));
+    });
+    mk("createElement", 1, (args) => {
+      const tag = esToStr(this.interp, args[0]).toLowerCase();
+      if (!/^[a-z][a-z0-9-]*$/i.test(tag))
+        throw new Error(`createElement: invalid tag name '${tag}'`);
+      return this.wrapNode(createElement(tag));
+    });
+    mk("createTextNode", 1, (args) => this.wrapNode(createText(esToStr(this.interp, args[0]))));
+    mk("addEventListener", 2, (args) => {
+      this.bridgingAddListener(doc, args);
+      return;
+    });
+    mk("removeEventListener", 2, (args) => {
+      const type = esToStr(this.interp, args[0]);
+      const fn = args[1];
+      const rec = this.eventListenerByFn.get(fn);
+      if (rec !== undefined && rec.fn === fn) {
+        removeEventListener(doc, type, rec.hostListener, rec.capture);
+        this.eventListenerByFn.delete(fn);
+      }
+      return;
+    });
+    mk("dispatchEvent", 1, (args) => {
+      const type = esToStr(this.interp, args[0]);
+      const ev = triggerEvent(doc, type);
+      return ev.defaultPrevented === false;
+    });
+    return obj;
+  }
+  collectScriptElements() {
+    const out = [];
+    const walk = (n) => {
+      for (const c of n.children) {
+        if (c.kind === 1 /* Element */ && c.name === "script" && c.ns === "")
+          out.push(c);
+        walk(c);
+      }
+    };
+    walk(this.doc);
+    return out;
+  }
+  isExecutableScript(script) {
+    let text = "";
+    for (const c of script.children)
+      if (c.kind === 2 /* Text */)
+        text += c.data;
+    if (text.trim() === "")
+      return false;
+    const type = getAttribute(script, "type");
+    return type === null || JS_TYPE_TEXT.has(type.trim().toLowerCase());
+  }
+  run() {
+    const result = { executed: 0, skipped: 0, errors: [] };
+    for (const script of this.collectScriptElements()) {
+      if (!this.isExecutableScript(script)) {
+        result.skipped += 1;
+        continue;
+      }
+      let text = "";
+      for (const c of script.children)
+        if (c.kind === 2 /* Text */)
+          text += c.data;
+      const completion = this.interp.evaluate(text);
+      if (completion.type === "throw") {
+        const err = {
+          kind: completionErrorKind(this.interp, completion.value),
+          message: bscriptErrorText(this.interp, completion.value),
+          index: result.executed
+        };
+        result.errors.push(err);
+        this.opts.onScriptError?.(err);
+      }
+      result.executed += 1;
+    }
+    return result;
+  }
+  evaluate(source) {
+    return this.interp.evaluate(source);
+  }
+  fireEvent(node, type, opts = {}) {
+    return triggerEvent(node, type, opts);
+  }
+  hasScriptListenerFor(node, type) {
+    return hasListenerChainFor(node, type);
+  }
+}
+function arrayLength(arr) {
+  const p = arr.properties.get("length");
+  return p && p.kind === "data" ? Number(p.value) : 0;
+}
+function fnName(f) {
+  const p = f.properties.get("name");
+  return p && p.kind === "data" && typeof p.value === "string" ? p.value : "";
+}
+function errorName(e) {
+  const p = e.properties.get("name");
+  return p && p.kind === "data" && typeof p.value === "string" ? p.value : "Error";
+}
+function esToStr(interp, v) {
+  if (typeof v === "string")
+    return v;
+  if (v === null || v === undefined)
+    return "";
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint")
+    return String(v);
+  if (typeof v === "symbol")
+    return String(v);
+  const s = interp.getProperty(v, "toString");
+  if (s !== null && typeof s === "object" && s.fn !== null) {
+    const r = interp.callFunction(s, v, []);
+    if (typeof r === "string")
+      return r;
+  }
+  return String(v);
+}
+function isAncestorOf(ancestor, node) {
+  let p = node;
+  while (p !== null) {
+    if (p === ancestor)
+      return true;
+    p = p.parent;
+  }
+  return false;
+}
+function completionErrorKind(interp, value) {
+  if (value !== null && typeof value === "object") {
+    const name = interp.getProperty(value, "name");
+    if (name === "SyntaxError")
+      return "syntax";
+  }
+  return "runtime";
+}
+function bscriptErrorText(interp, err) {
+  if (err instanceof Error)
+    return err.message;
+  if (err !== null && typeof err === "object") {
+    const ctor = err.constructor;
+    if (ctor !== undefined && ctor.name === "ThrowSignal") {
+      return bscriptErrorText(interp, err.value);
+    }
+    const o = err;
+    const msg = interp.getProperty(o, "message");
+    const name = interp.getProperty(o, "name");
+    const m = typeof msg === "string" ? msg : "";
+    const n = typeof name === "string" && name !== "" ? name : "Error";
+    return m !== "" ? `${n}: ${m}` : n;
+  }
+  if (typeof err === "string")
+    return err;
+  return String(err);
+}
 // src/intl/hijri.ts
 var HIJRI_MONTH_NAMES = [
   "Muharram",
@@ -17724,6 +19268,178 @@ function qiblaBearingMagnetic(lat, lon, declinationDeg) {
   }
   return normalize360(qiblaBearing(lat, lon) - declinationDeg);
 }
+// src/host/env.ts
+var REPLACEMENT = 65533;
+function decodeUtf8Pure(bytes) {
+  let out = "";
+  let i = 0;
+  const n = bytes.length;
+  if (n >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) {
+    i = 3;
+  }
+  while (i < n) {
+    const b0 = bytes[i];
+    if (b0 < 128) {
+      out += String.fromCharCode(b0);
+      i += 1;
+      continue;
+    }
+    let need = 0;
+    let cp = 0;
+    if (b0 >= 194 && b0 <= 223) {
+      need = 1;
+      cp = b0 & 31;
+    } else if (b0 >= 224 && b0 <= 239) {
+      need = 2;
+      cp = b0 & 15;
+    } else if (b0 >= 240 && b0 <= 244) {
+      need = 3;
+      cp = b0 & 7;
+    } else {
+      out += String.fromCharCode(REPLACEMENT);
+      i += 1;
+      continue;
+    }
+    let valid = true;
+    let consumed = i;
+    for (let k = 1;k <= need; k++) {
+      const b = bytes[i + k];
+      if (b === undefined || (b & 192) !== 128) {
+        valid = false;
+        break;
+      }
+      cp = cp << 6 | b & 63;
+      consumed = i + k;
+    }
+    if (!valid) {
+      out += String.fromCharCode(REPLACEMENT);
+      i += 1;
+      continue;
+    }
+    i = consumed + 1;
+    if (need === 2 && cp < 2048)
+      cp = REPLACEMENT;
+    if (need === 3 && cp < 65536)
+      cp = REPLACEMENT;
+    if (cp >= 55296 && cp <= 57343)
+      cp = REPLACEMENT;
+    if (cp > 1114111)
+      cp = REPLACEMENT;
+    if (cp < 65536) {
+      out += String.fromCharCode(cp);
+    } else {
+      const v = cp - 65536;
+      out += String.fromCharCode(55296 + (v >> 10), 56320 + (v & 1023));
+    }
+  }
+  return out;
+}
+function encodeUtf8Pure(input) {
+  const out = [];
+  let i = 0;
+  const n = input.length;
+  while (i < n) {
+    const unit = input.charCodeAt(i);
+    if (unit < 128) {
+      out.push(unit);
+      i += 1;
+      continue;
+    }
+    if (unit < 2048) {
+      out.push(192 | unit >> 6, 128 | unit & 63);
+      i += 1;
+      continue;
+    }
+    if (unit >= 55296 && unit <= 56319) {
+      const next = i + 1 < n ? input.charCodeAt(i + 1) : 0;
+      if (next >= 56320 && next <= 57343) {
+        const cp = 65536 + (unit - 55296 << 10) + (next - 56320);
+        out.push(240 | cp >> 18, 128 | cp >> 12 & 63, 128 | cp >> 6 & 63, 128 | cp & 63);
+        i += 2;
+        continue;
+      }
+      out.push(239, 191, 189);
+      i += 1;
+      continue;
+    }
+    if (unit >= 56320 && unit <= 57343) {
+      out.push(239, 191, 189);
+      i += 1;
+      continue;
+    }
+    out.push(224 | unit >> 12, 128 | unit >> 6 & 63, 128 | unit & 63);
+    i += 1;
+  }
+  return new Uint8Array(out);
+}
+function utf8Encode(input) {
+  const g = globalThis;
+  if (typeof g.TextEncoder === "function") {
+    return new g.TextEncoder().encode(input);
+  }
+  return encodeUtf8Pure(input);
+}
+function utf8Decode(bytes) {
+  const g = globalThis;
+  if (typeof g.TextDecoder === "function") {
+    return new g.TextDecoder("utf-8", { fatal: false }).decode(bytes);
+  }
+  return decodeUtf8Pure(bytes);
+}
+
+class PureAbortSignal {
+  aborted = false;
+  reason = undefined;
+  onabort = null;
+  listeners = [];
+  addEventListener(type, listener, options) {
+    if (type !== "abort")
+      return;
+    this.listeners.push({ fn: listener, once: options?.once === true });
+  }
+  removeEventListener(type, listener) {
+    if (type !== "abort")
+      return;
+    const next = [];
+    for (const entry of this.listeners) {
+      if (entry.fn === listener)
+        continue;
+      next.push(entry);
+    }
+    this.listeners = next;
+  }
+  throwIfAborted() {
+    if (this.aborted)
+      throw this.reason === undefined ? new Error("aborted") : this.reason;
+  }
+  fireAbort() {
+    for (const entry of this.listeners) {
+      entry.fn();
+    }
+    this.listeners = [];
+    if (this.onabort)
+      this.onabort({ type: "abort" });
+  }
+}
+
+class PureAbortController {
+  signal = new PureAbortSignal;
+  abort(reason) {
+    if (this.signal.aborted)
+      return;
+    this.signal.aborted = true;
+    this.signal.reason = reason === undefined ? new Error("abort") : reason;
+    this.signal.fireAbort();
+  }
+}
+function newAbortController() {
+  const g = globalThis;
+  if (typeof g.AbortController === "function") {
+    return new g.AbortController;
+  }
+  return new PureAbortController;
+}
+
 // src/net/url.ts
 class UrlParseError extends Error {
   code;
@@ -17785,8 +19501,6 @@ var FORBIDDEN_HOST_CODE_POINTS = new Set([
 function isForbiddenDomainCodePoint(cp) {
   return FORBIDDEN_HOST_CODE_POINTS.has(cp) || cp >= 0 && cp <= 31 || cp === 127 || cp === 37;
 }
-var encoder = new TextEncoder;
-var decoder = new TextDecoder("utf-8");
 function inC0ControlSet(cp) {
   return cp <= 31 || cp > 126;
 }
@@ -17809,7 +19523,7 @@ function utf8PercentEncodeCodePoint(codePointStr, inSet) {
   const cp = codePointStr.codePointAt(0);
   if (!inSet(cp))
     return codePointStr;
-  const bytes = encoder.encode(codePointStr);
+  const bytes = utf8Encode(codePointStr);
   let out = "";
   for (const b of bytes)
     out += "%" + b.toString(16).toUpperCase().padStart(2, "0");
@@ -17823,7 +19537,7 @@ function percentEncodeString(input, inSet) {
 }
 function percentDecodeToBytes(input) {
   const bytes = [];
-  const raw = encoder.encode(input);
+  const raw = utf8Encode(input);
   for (let i = 0;i < raw.length; i++) {
     if (raw[i] === 37 && i + 2 <= raw.length - 1) {
       const h1 = raw[i + 1];
@@ -18097,7 +19811,7 @@ function parseHost(input, isOpaque) {
     return percentEncodeString(input, inC0ControlSet);
   }
   const bytes = percentDecodeToBytes(input);
-  const domain = decoder.decode(bytes);
+  const domain = utf8Decode(bytes);
   let asciiOnly = true;
   for (const ch of domain) {
     if (ch.codePointAt(0) > 127) {
@@ -19536,7 +21250,7 @@ function sameOrigin(a, b) {
   return effectiveOriginPort(a.scheme, a.port) === effectiveOriginPort(b.scheme, b.port);
 }
 async function fetchSingleHop(request, opts) {
-  const controller = new AbortController;
+  const controller = newAbortController();
   const external = opts.signal;
   const onExternalAbort = () => controller.abort();
   if (external) {
@@ -20204,7 +21918,6 @@ function matchesWebm(input) {
 function isBinaryDataByte(b) {
   return b >= 0 && b <= 8 || b === 11 || b >= 14 && b <= 26 || b >= 28 && b <= 31;
 }
-var textDecoder = new TextDecoder("utf-8", { fatal: false });
 function textOrBinary(header) {
   if (header.length >= 2 && header[0] === 254 && header[1] === 255)
     return "text/plain";
@@ -20233,7 +21946,7 @@ function maybeJson(header, fallback) {
     return fallback;
   let text;
   try {
-    text = textDecoder.decode(header.subarray(start));
+    text = utf8Decode(header.subarray(start));
   } catch {
     return fallback;
   }
