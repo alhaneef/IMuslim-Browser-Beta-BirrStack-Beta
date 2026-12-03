@@ -18,7 +18,7 @@ jobs:
           token: ${{ secrets.ENGINE_CHECKOUT_TOKEN }}
           path: engine
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: latest }
+        with: { bun-version: 1.3.14 }
       - name: Corpora are real and complete (no mock data law)
         run: |
           python3 - <<'PY'
