@@ -41,10 +41,25 @@ jobs:
       - name: Native shell assets integrity manifests verify
         run: |
           cd apps/imuslim-browser
-          for base in android/app/src/main/assets desktop/resources ios/Resources; do
-            test -f $base/integrity-manifest.json || continue
-            ( cd $base && sha256sum -c integrity-manifest.json --quiet )
-          done
+          python3 - <<'PYVERIFY'
+          import hashlib, json, os
+          bases = ['apps/imuslim-browser/android/app/src/main/assets',
+                   'apps/imuslim-browser/desktop/resources',
+                   'apps/imuslim-browser/ios/Resources']
+          total = 0
+          for base in bases:
+              mp = os.path.join(base, 'integrity-manifest.json')
+              if not os.path.isfile(mp):
+                  continue
+              manifest = json.load(open(mp))
+              for entry in manifest['entries']:
+                  data = open(os.path.join(base, entry['path']), 'rb').read()
+                  assert len(data) == entry['bytes'], (base, entry['path'], 'size')
+                  assert hashlib.sha256(data).hexdigest() == entry['sha256'], (base, entry['path'], 'sha256')
+                  total += 1
+              print(base, 'verified:', len(manifest['entries']), 'entries')
+          print('INTEGRITY TOTAL:', total, 'entries verified across shells')
+          PYVERIFY
   source-release:
     name: Source + corpora release (tagged)
     needs: integrity
