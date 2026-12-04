@@ -51,8 +51,8 @@ jobs:
         working-directory: apps/imuslim-browser/desktop/src/main/cpp
         run: |
           set -euo pipefail
-          git clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
-          git -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
+          git -c core.autocrlf=false clone --quiet https://github.com/bellard/quickjs /tmp/quickjs-upstream
+          git -c core.autocrlf=false -C /tmp/quickjs-upstream checkout --quiet "${QUICKJS_PIN}"
           # Identity check: HEAD must equal the pin before any bytes are hashed
           # (a corrupted clone once claimed the pin while carrying other bytes).
           test "$(git -C /tmp/quickjs-upstream rev-parse HEAD)" = "${QUICKJS_PIN}" \
