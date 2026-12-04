@@ -123,8 +123,11 @@ tasks.register<Exec>("cmakeConfigure") {
     // Extra generator/toolchain arguments, e.g. -Pbirr.cmake.args="-G MinGW Makefiles"
     // (the release-desktop workflow passes this on Windows, where upstream
     // QuickJS requires a GCC-family compiler rather than MSVC).
+    // Split per OPTION (on whitespace before a '-'), so "-G MinGW Makefiles"
+    // stays one argument: cmake requires the generator name as a single value.
     val extraCmakeArgs = (findProperty("birr.cmake.args") as String?)
-        ?.split(' ')?.filter { it.isNotBlank() } ?: emptyList()
+        ?.trim()?.split(Regex("\\s+(?=-)"))?.map { it.trim() }
+        ?.filter { it.isNotBlank() } ?: emptyList()
     inputs.dir(jniSources)
     outputs.file(outDir.resolve("CMakeCache.txt"))
     commandLine(
